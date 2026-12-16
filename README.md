@@ -1,4 +1,4 @@
-﻿# FirewaML
+# FirewaML
 
 Local-first AI security firewall that detects, evaluates, and constrains prompt
 injection, jailbreaks, indirect injection, context poisoning, prompt extraction,
@@ -68,6 +68,17 @@ Trained on 2,219 prepared records (2,339 raw) with group-aware splitting.
 See `docs/MODEL_TRAINING.md` and `ml/evaluation/baseline_metrics.json`.
 
 ## Running the gateway
+
+### Initial Setup (First Time Only)
+
+```powershell
+cd FirewaML
+python -m venv .venv
+.venv\Scripts\python.exe -m pip --upgrade pip
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+### Start The Gateway
 
 ```powershell
 .venv\Scripts\python.exe -m uvicorn gateway.api.main:app --reload
