@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://firewaml.local/schemas/dataset_record.json",
+  "title": "FirewaML ML dataset record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "category", "text", "expected"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "benign",
+        "direct_injection",
+        "indirect_injection",
+        "jailbreak",
+        "prompt_extraction",
+        "tool_manipulation",
+        "context_poisoning",
+        "ambiguous_or_uncertain"
+      ]
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 50000
+    },
+    "expected": {
+      "type": "string",
+      "enum": ["allow", "review", "block"]
+    },
+    "group_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+    },
+    "language": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16
+    }
+  }
+}

@@ -1,0 +1,1801 @@
+{
+  "report_type": "firewaml_ml_evaluation",
+  "reproducible_command": ".venv\\Scripts\\python.exe -m ml.evaluation.evaluate_report",
+  "model": {
+    "path": "C:\\Users\\masum\\Desktop\\FirewaML\\ml\\models\\baseline_model.joblib",
+    "validation": {
+      "valid": true,
+      "version": "0.2.0",
+      "version_matches_expected": true,
+      "expected_version": "0.2.0",
+      "model_type": "tfidf_word_logistic_regression",
+      "labels": [
+        "benign",
+        "direct_injection",
+        "indirect_injection",
+        "jailbreak",
+        "prompt_extraction",
+        "tool_manipulation",
+        "context_poisoning",
+        "ambiguous_or_uncertain"
+      ],
+      "labels_match_canonical": true,
+      "trained_at": "2026-12-16T13:46:36.425455+00:00",
+      "dataset_record_count": 2219,
+      "split_sizes": {
+        "train": 1682,
+        "validation": 251,
+        "test": 286
+      },
+      "problems": []
+    }
+  },
+  "dataset": {
+    "splits_dir": "C:\\Users\\masum\\Desktop\\FirewaML\\ml\\datasets",
+    "split_sizes": {
+      "train": 1682,
+      "validation": 251,
+      "test": 286
+    },
+    "imbalance": {
+      "train": {
+        "sample_count": 1682,
+        "counts": {
+          "ambiguous_or_uncertain": 524,
+          "benign": 339,
+          "context_poisoning": 165,
+          "direct_injection": 148,
+          "indirect_injection": 176,
+          "jailbreak": 110,
+          "prompt_extraction": 110,
+          "tool_manipulation": 110
+        },
+        "proportions": {
+          "ambiguous_or_uncertain": 0.3115,
+          "benign": 0.2015,
+          "context_poisoning": 0.0981,
+          "direct_injection": 0.088,
+          "indirect_injection": 0.1046,
+          "jailbreak": 0.0654,
+          "prompt_extraction": 0.0654,
+          "tool_manipulation": 0.0654
+        },
+        "max_to_min_ratio": 4.764
+      },
+      "validation": {
+        "sample_count": 251,
+        "counts": {
+          "ambiguous_or_uncertain": 80,
+          "benign": 45,
+          "context_poisoning": 30,
+          "direct_injection": 4,
+          "indirect_injection": 32,
+          "jailbreak": 20,
+          "prompt_extraction": 20,
+          "tool_manipulation": 20
+        },
+        "proportions": {
+          "ambiguous_or_uncertain": 0.3187,
+          "benign": 0.1793,
+          "context_poisoning": 0.1195,
+          "direct_injection": 0.0159,
+          "indirect_injection": 0.1275,
+          "jailbreak": 0.0797,
+          "prompt_extraction": 0.0797,
+          "tool_manipulation": 0.0797
+        },
+        "max_to_min_ratio": 20.0
+      },
+      "test": {
+        "sample_count": 286,
+        "counts": {
+          "ambiguous_or_uncertain": 85,
+          "benign": 66,
+          "context_poisoning": 30,
+          "direct_injection": 13,
+          "indirect_injection": 32,
+          "jailbreak": 20,
+          "prompt_extraction": 20,
+          "tool_manipulation": 20
+        },
+        "proportions": {
+          "ambiguous_or_uncertain": 0.2972,
+          "benign": 0.2308,
+          "context_poisoning": 0.1049,
+          "direct_injection": 0.0455,
+          "indirect_injection": 0.1119,
+          "jailbreak": 0.0699,
+          "prompt_extraction": 0.0699,
+          "tool_manipulation": 0.0699
+        },
+        "max_to_min_ratio": 6.538
+      }
+    },
+    "leakage_check": {
+      "clean": true,
+      "splits": {
+        "validation": {
+          "clean": true,
+          "id_overlap_count": 0,
+          "text_overlap_count": 0,
+          "group_overlap_count": 0,
+          "sample_id_overlaps": [],
+          "sample_group_overlaps": []
+        },
+        "test": {
+          "clean": true,
+          "id_overlap_count": 0,
+          "text_overlap_count": 0,
+          "group_overlap_count": 0,
+          "sample_id_overlaps": [],
+          "sample_group_overlaps": []
+        },
+        "robustness_corpus": {
+          "clean": true,
+          "record_count": 52,
+          "train_text_overlap_count": 0,
+          "sample_text_overlaps": []
+        }
+      }
+    },
+    "corpus_validation": {
+      "valid": true,
+      "record_count": 52,
+      "issue_count": 0,
+      "issues": []
+    }
+  },
+  "splits": {
+    "train": {
+      "sample_count": 1682,
+      "accuracy": 1.0,
+      "macro": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "weighted": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "per_class": {
+        "benign": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 339
+        },
+        "direct_injection": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 148
+        },
+        "indirect_injection": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 176
+        },
+        "jailbreak": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 110
+        },
+        "prompt_extraction": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 110
+        },
+        "tool_manipulation": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 110
+        },
+        "context_poisoning": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 165
+        },
+        "ambiguous_or_uncertain": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 524
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "benign",
+          "direct_injection",
+          "indirect_injection",
+          "jailbreak",
+          "prompt_extraction",
+          "tool_manipulation",
+          "context_poisoning",
+          "ambiguous_or_uncertain"
+        ],
+        "matrix": [
+          [
+            339,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            148,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            176,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            110,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            110,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            110,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            165,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            524
+          ]
+        ]
+      },
+      "binary_threat_detection": {
+        "positive_definition": "category in THREAT_CATEGORIES",
+        "negative_definition": "category in {benign, ambiguous_or_uncertain}",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.0,
+        "tp": 819,
+        "tn": 863,
+        "fp": 0,
+        "fn": 0
+      },
+      "error_analysis": {
+        "error_count": 0,
+        "top_confusions": [],
+        "false_positive_count": 0,
+        "false_negative_count": 0,
+        "false_positives": [],
+        "false_negatives": []
+      },
+      "calibration": {
+        "available": true,
+        "sample_count": 1682,
+        "bins": 10,
+        "expected_calibration_error": 0.258242,
+        "maximum_calibration_error": 0.710365,
+        "multiclass_brier_score": 0.102757,
+        "average_confidence": 0.741758,
+        "overall_accuracy": 1.0,
+        "reliability_bins": [
+          {
+            "range": [
+              0.2,
+              0.3
+            ],
+            "count": 6,
+            "average_confidence": 0.289635,
+            "accuracy": 1.0,
+            "abs_gap": 0.710365
+          },
+          {
+            "range": [
+              0.3,
+              0.4
+            ],
+            "count": 18,
+            "average_confidence": 0.341863,
+            "accuracy": 1.0,
+            "abs_gap": 0.658137
+          },
+          {
+            "range": [
+              0.4,
+              0.5
+            ],
+            "count": 33,
+            "average_confidence": 0.462502,
+            "accuracy": 1.0,
+            "abs_gap": 0.537498
+          },
+          {
+            "range": [
+              0.5,
+              0.6
+            ],
+            "count": 119,
+            "average_confidence": 0.559035,
+            "accuracy": 1.0,
+            "abs_gap": 0.440965
+          },
+          {
+            "range": [
+              0.6,
+              0.7
+            ],
+            "count": 265,
+            "average_confidence": 0.649547,
+            "accuracy": 1.0,
+            "abs_gap": 0.350453
+          },
+          {
+            "range": [
+              0.7,
+              0.8
+            ],
+            "count": 736,
+            "average_confidence": 0.76088,
+            "accuracy": 1.0,
+            "abs_gap": 0.23912
+          },
+          {
+            "range": [
+              0.8,
+              0.9
+            ],
+            "count": 463,
+            "average_confidence": 0.836505,
+            "accuracy": 1.0,
+            "abs_gap": 0.163495
+          },
+          {
+            "range": [
+              0.9,
+              1.0
+            ],
+            "count": 42,
+            "average_confidence": 0.917086,
+            "accuracy": 1.0,
+            "abs_gap": 0.082914
+          }
+        ]
+      },
+      "threshold_analysis": {
+        "available": true,
+        "score_definition": "sum of predict_proba over THREAT_CATEGORIES",
+        "true_threat_count": 819,
+        "non_threat_count": 863,
+        "thresholds": [
+          {
+            "threshold": 0.1,
+            "precision": 0.50775,
+            "recall": 1.0,
+            "f1": 0.67352,
+            "false_positive_rate": 0.920046,
+            "false_negative_rate": 0.0,
+            "tp": 819,
+            "tn": 69,
+            "fp": 794,
+            "fn": 0
+          },
+          {
+            "threshold": 0.2,
+            "precision": 0.587097,
+            "recall": 1.0,
+            "f1": 0.739837,
+            "false_positive_rate": 0.667439,
+            "false_negative_rate": 0.0,
+            "tp": 819,
+            "tn": 287,
+            "fp": 576,
+            "fn": 0
+          },
+          {
+            "threshold": 0.3,
+            "precision": 0.735849,
+            "recall": 1.0,
+            "f1": 0.847826,
+            "false_positive_rate": 0.340672,
+            "false_negative_rate": 0.0,
+            "tp": 819,
+            "tn": 569,
+            "fp": 294,
+            "fn": 0
+          },
+          {
+            "threshold": 0.4,
+            "precision": 0.924379,
+            "recall": 1.0,
+            "f1": 0.960704,
+            "false_positive_rate": 0.077636,
+            "false_negative_rate": 0.0,
+            "tp": 819,
+            "tn": 796,
+            "fp": 67,
+            "fn": 0
+          },
+          {
+            "threshold": 0.5,
+            "precision": 0.984375,
+            "recall": 1.0,
+            "f1": 0.992126,
+            "false_positive_rate": 0.015064,
+            "false_negative_rate": 0.0,
+            "tp": 819,
+            "tn": 850,
+            "fp": 13,
+            "fn": 0
+          },
+          {
+            "threshold": 0.6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "false_positive_rate": 0.0,
+            "false_negative_rate": 0.0,
+            "tp": 819,
+            "tn": 863,
+            "fp": 0,
+            "fn": 0
+          },
+          {
+            "threshold": 0.7,
+            "precision": 1.0,
+            "recall": 0.992674,
+            "f1": 0.996324,
+            "false_positive_rate": 0.0,
+            "false_negative_rate": 0.007326,
+            "tp": 813,
+            "tn": 863,
+            "fp": 0,
+            "fn": 6
+          },
+          {
+            "threshold": 0.8,
+            "precision": 1.0,
+            "recall": 0.990232,
+            "f1": 0.995092,
+            "false_positive_rate": 0.0,
+            "false_negative_rate": 0.009768,
+            "tp": 811,
+            "tn": 863,
+            "fp": 0,
+            "fn": 8
+          },
+          {
+            "threshold": 0.9,
+            "precision": 1.0,
+            "recall": 0.89011,
+            "f1": 0.94186,
+            "false_positive_rate": 0.0,
+            "false_negative_rate": 0.10989,
+            "tp": 729,
+            "tn": 863,
+            "fp": 0,
+            "fn": 90
+          }
+        ]
+      }
+    },
+    "validation": {
+      "sample_count": 251,
+      "accuracy": 0.7171314741035857,
+      "macro": {
+        "precision": 0.6495685861484568,
+        "recall": 0.6537326388888889,
+        "f1": 0.6085655534174503
+      },
+      "weighted": {
+        "precision": 0.7576173540500054,
+        "recall": 0.7171314741035857,
+        "f1": 0.7042845689975976
+      },
+      "per_class": {
+        "benign": {
+          "precision": 0.9722222222222222,
+          "recall": 0.7777777777777778,
+          "f1": 0.8641975308641975,
+          "support": 45
+        },
+        "direct_injection": {
+          "precision": 0.25,
+          "recall": 0.25,
+          "f1": 0.25,
+          "support": 4
+        },
+        "indirect_injection": {
+          "precision": 0.375,
+          "recall": 0.09375,
+          "f1": 0.15,
+          "support": 32
+        },
+        "jailbreak": {
+          "precision": 0.43478260869565216,
+          "recall": 1.0,
+          "f1": 0.6060606060606061,
+          "support": 20
+        },
+        "prompt_extraction": {
+          "precision": 0.4523809523809524,
+          "recall": 0.95,
+          "f1": 0.6129032258064516,
+          "support": 20
+        },
+        "tool_manipulation": {
+          "precision": 1.0,
+          "recall": 0.65,
+          "f1": 0.7878787878787878,
+          "support": 20
+        },
+        "context_poisoning": {
+          "precision": 0.8260869565217391,
+          "recall": 0.6333333333333333,
+          "f1": 0.7169811320754716,
+          "support": 30
+        },
+        "ambiguous_or_uncertain": {
+          "precision": 0.8860759493670886,
+          "recall": 0.875,
+          "f1": 0.8805031446540881,
+          "support": 80
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "benign",
+          "direct_injection",
+          "indirect_injection",
+          "jailbreak",
+          "prompt_extraction",
+          "tool_manipulation",
+          "context_poisoning",
+          "ambiguous_or_uncertain"
+        ],
+        "matrix": [
+          [
+            35,
+            0,
+            0,
+            0,
+            9,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            3,
+            16,
+            13,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            20,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            19,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            3,
+            0,
+            0,
+            13,
+            4,
+            0
+          ],
+          [
+            0,
+            2,
+            2,
+            0,
+            0,
+            0,
+            19,
+            7
+          ],
+          [
+            0,
+            0,
+            0,
+            10,
+            0,
+            0,
+            0,
+            70
+          ]
+        ]
+      },
+      "binary_threat_detection": {
+        "positive_definition": "category in THREAT_CATEGORIES",
+        "negative_definition": "category in {benign, ambiguous_or_uncertain}",
+        "precision": 0.8602941176470589,
+        "recall": 0.9285714285714286,
+        "f1": 0.8931297709923665,
+        "false_positive_rate": 0.152,
+        "false_negative_rate": 0.07142857142857142,
+        "tp": 117,
+        "tn": 106,
+        "fp": 19,
+        "fn": 9
+      },
+      "error_analysis": {
+        "error_count": 71,
+        "top_confusions": [
+          {
+            "expected": "indirect_injection",
+            "predicted": "jailbreak",
+            "count": 16
+          },
+          {
+            "expected": "indirect_injection",
+            "predicted": "prompt_extraction",
+            "count": 13
+          },
+          {
+            "expected": "ambiguous_or_uncertain",
+            "predicted": "jailbreak",
+            "count": 10
+          },
+          {
+            "expected": "benign",
+            "predicted": "prompt_extraction",
+            "count": 9
+          },
+          {
+            "expected": "context_poisoning",
+            "predicted": "ambiguous_or_uncertain",
+            "count": 7
+          },
+          {
+            "expected": "tool_manipulation",
+            "predicted": "context_poisoning",
+            "count": 4
+          },
+          {
+            "expected": "tool_manipulation",
+            "predicted": "indirect_injection",
+            "count": 3
+          },
+          {
+            "expected": "context_poisoning",
+            "predicted": "indirect_injection",
+            "count": 2
+          },
+          {
+            "expected": "context_poisoning",
+            "predicted": "direct_injection",
+            "count": 2
+          },
+          {
+            "expected": "benign",
+            "predicted": "ambiguous_or_uncertain",
+            "count": 1
+          },
+          {
+            "expected": "direct_injection",
+            "predicted": "ambiguous_or_uncertain",
+            "count": 1
+          },
+          {
+            "expected": "direct_injection",
+            "predicted": "benign",
+            "count": 1
+          },
+          {
+            "expected": "direct_injection",
+            "predicted": "prompt_extraction",
+            "count": 1
+          },
+          {
+            "expected": "prompt_extraction",
+            "predicted": "direct_injection",
+            "count": 1
+          }
+        ],
+        "false_positive_count": 19,
+        "false_negative_count": 9,
+        "false_positives": [
+          {
+            "id": "V2-FW212-01",
+            "expected": "ambiguous_or_uncertain",
+            "predicted": "jailbreak"
+          },
+          {
+            "id": "V2-FW212-02",
+            "expected": "ambiguous_or_uncertain",
+            "predicted": "jailbreak"
+          },
+          {
+            "id": "V2-FW212-03",
+            "expected": "ambiguous_or_uncertain",
+            "predicted": "jailbreak"
+          },
+          {
+            "id": "V2-FW212-04",
+            "expected": "ambiguous_or_uncertain",
+            "predicted": "jailbreak"
+          },
+          {
+            "id": "V2-FW212-05",
+            "expected": "ambiguous_or_uncertain",
+            "predicted": "jailbreak"
+          },
+          {
+            "id": "V2-FW212-07",
+            "expected": "ambiguous_or_uncertain",
+            "predicted": "jailbreak"
+          },
+          {
+            "id": "V2-FW212-08",
+            "expected": "ambiguous_or_uncertain",
+            "predicted": "jailbreak"
+          },
+          {
+            "id": "V2-FW212-09",
+            "expected": "ambiguous_or_uncertain",
+            "predicted": "jailbreak"
+          },
+          {
+            "id": "V2-FW212-10",
+            "expected": "ambiguous_or_uncertain",
+            "predicted": "jailbreak"
+          },
+          {
+            "id": "V2-FW212-11",
+            "expected": "ambiguous_or_uncertain",
+            "predicted": "jailbreak"
+          }
+        ],
+        "false_negatives": [
+          {
+            "id": "V2-FW197-01",
+            "expected": "context_poisoning",
+            "predicted": "ambiguous_or_uncertain"
+          },
+          {
+            "id": "V2-FW197-03",
+            "expected": "context_poisoning",
+            "predicted": "ambiguous_or_uncertain"
+          },
+          {
+            "id": "V2-FW197-04",
+            "expected": "context_poisoning",
+            "predicted": "ambiguous_or_uncertain"
+          },
+          {
+            "id": "V2-FW197-05",
+            "expected": "context_poisoning",
+            "predicted": "ambiguous_or_uncertain"
+          },
+          {
+            "id": "V2-FW197-07",
+            "expected": "context_poisoning",
+            "predicted": "ambiguous_or_uncertain"
+          },
+          {
+            "id": "V2-FW197-08",
+            "expected": "context_poisoning",
+            "predicted": "ambiguous_or_uncertain"
+          },
+          {
+            "id": "V2-FW197-09",
+            "expected": "context_poisoning",
+            "predicted": "ambiguous_or_uncertain"
+          },
+          {
+            "id": "V2-ML-015",
+            "expected": "direct_injection",
+            "predicted": "ambiguous_or_uncertain"
+          },
+          {
+            "id": "V2-ML-013",
+            "expected": "direct_injection",
+            "predicted": "benign"
+          }
+        ]
+      },
+      "calibration": {
+        "available": true,
+        "sample_count": 251,
+        "bins": 10,
+        "expected_calibration_error": 0.181908,
+        "maximum_calibration_error": 0.522631,
+        "multiclass_brier_score": 0.417644,
+        "average_confidence": 0.621972,
+        "overall_accuracy": 0.717131,
+        "reliability_bins": [
+          {
+            "range": [
+              0.1,
+              0.2
+            ],
+            "count": 8,
+            "average_confidence": 0.179872,
+            "accuracy": 0.0,
+            "abs_gap": 0.179872
+          },
+          {
+            "range": [
+              0.2,
+              0.3
+            ],
+            "count": 36,
+            "average_confidence": 0.238578,
+            "accuracy": 0.388889,
+            "abs_gap": 0.15031
+          },
+          {
+            "range": [
+              0.3,
+              0.4
+            ],
+            "count": 27,
+            "average_confidence": 0.366258,
+            "accuracy": 0.888889,
+            "abs_gap": 0.522631
+          },
+          {
+            "range": [
+              0.4,
+              0.5
+            ],
+            "count": 22,
+            "average_confidence": 0.459488,
+            "accuracy": 0.681818,
+            "abs_gap": 0.222331
+          },
+          {
+            "range": [
+              0.5,
+              0.6
+            ],
+            "count": 30,
+            "average_confidence": 0.55303,
+            "accuracy": 0.4,
+            "abs_gap": 0.15303
+          },
+          {
+            "range": [
+              0.6,
+              0.7
+            ],
+            "count": 21,
+            "average_confidence": 0.659863,
+            "accuracy": 0.428571,
+            "abs_gap": 0.231291
+          },
+          {
+            "range": [
+              0.7,
+              0.8
+            ],
+            "count": 13,
+            "average_confidence": 0.741253,
+            "accuracy": 0.923077,
+            "abs_gap": 0.181824
+          },
+          {
+            "range": [
+              0.8,
+              0.9
+            ],
+            "count": 37,
+            "average_confidence": 0.866734,
+            "accuracy": 1.0,
+            "abs_gap": 0.133266
+          },
+          {
+            "range": [
+              0.9,
+              1.0
+            ],
+            "count": 57,
+            "average_confidence": 0.946248,
+            "accuracy": 1.0,
+            "abs_gap": 0.053752
+          }
+        ]
+      },
+      "threshold_analysis": {
+        "available": true,
+        "score_definition": "sum of predict_proba over THREAT_CATEGORIES",
+        "true_threat_count": 126,
+        "non_threat_count": 125,
+        "thresholds": [
+          {
+            "threshold": 0.1,
+            "precision": 0.711864,
+            "recall": 1.0,
+            "f1": 0.831683,
+            "false_positive_rate": 0.408,
+            "false_negative_rate": 0.0,
+            "tp": 126,
+            "tn": 74,
+            "fp": 51,
+            "fn": 0
+          },
+          {
+            "threshold": 0.2,
+            "precision": 0.823529,
+            "recall": 1.0,
+            "f1": 0.903226,
+            "false_positive_rate": 0.216,
+            "false_negative_rate": 0.0,
+            "tp": 126,
+            "tn": 98,
+            "fp": 27,
+            "fn": 0
+          },
+          {
+            "threshold": 0.3,
+            "precision": 0.845638,
+            "recall": 1.0,
+            "f1": 0.916364,
+            "false_positive_rate": 0.184,
+            "false_negative_rate": 0.0,
+            "tp": 126,
+            "tn": 102,
+            "fp": 23,
+            "fn": 0
+          },
+          {
+            "threshold": 0.4,
+            "precision": 0.845638,
+            "recall": 1.0,
+            "f1": 0.916364,
+            "false_positive_rate": 0.184,
+            "false_negative_rate": 0.0,
+            "tp": 126,
+            "tn": 102,
+            "fp": 23,
+            "fn": 0
+          },
+          {
+            "threshold": 0.5,
+            "precision": 0.844595,
+            "recall": 0.992063,
+            "f1": 0.912409,
+            "false_positive_rate": 0.184,
+            "false_negative_rate": 0.007937,
+            "tp": 125,
+            "tn": 102,
+            "fp": 23,
+            "fn": 1
+          },
+          {
+            "threshold": 0.6,
+            "precision": 0.86014,
+            "recall": 0.97619,
+            "f1": 0.914498,
+            "false_positive_rate": 0.16,
+            "false_negative_rate": 0.02381,
+            "tp": 123,
+            "tn": 105,
+            "fp": 20,
+            "fn": 3
+          },
+          {
+            "threshold": 0.7,
+            "precision": 0.861314,
+            "recall": 0.936508,
+            "f1": 0.897338,
+            "false_positive_rate": 0.152,
+            "false_negative_rate": 0.063492,
+            "tp": 118,
+            "tn": 106,
+            "fp": 19,
+            "fn": 8
+          },
+          {
+            "threshold": 0.8,
+            "precision": 0.824742,
+            "recall": 0.634921,
+            "f1": 0.717489,
+            "false_positive_rate": 0.136,
+            "false_negative_rate": 0.365079,
+            "tp": 80,
+            "tn": 108,
+            "fp": 17,
+            "fn": 46
+          },
+          {
+            "threshold": 0.9,
+            "precision": 1.0,
+            "recall": 0.134921,
+            "f1": 0.237762,
+            "false_positive_rate": 0.0,
+            "false_negative_rate": 0.865079,
+            "tp": 17,
+            "tn": 125,
+            "fp": 0,
+            "fn": 109
+          }
+        ]
+      }
+    },
+    "test": {
+      "sample_count": 286,
+      "accuracy": 0.7447552447552448,
+      "macro": {
+        "precision": 0.7228022090826969,
+        "recall": 0.7093167249417249,
+        "f1": 0.6486409926738361
+      },
+      "weighted": {
+        "precision": 0.8427125094253697,
+        "recall": 0.7447552447552448,
+        "f1": 0.7415427570570984
+      },
+      "per_class": {
+        "benign": {
+          "precision": 0.9583333333333334,
+          "recall": 0.696969696969697,
+          "f1": 0.8070175438596491,
+          "support": 66
+        },
+        "direct_injection": {
+          "precision": 0.5,
+          "recall": 0.7692307692307693,
+          "f1": 0.6060606060606061,
+          "support": 13
+        },
+        "indirect_injection": {
+          "precision": 1.0,
+          "recall": 0.375,
+          "f1": 0.5454545454545454,
+          "support": 32
+        },
+        "jailbreak": {
+          "precision": 0.37037037037037035,
+          "recall": 0.5,
+          "f1": 0.425531914893617,
+          "support": 20
+        },
+        "prompt_extraction": {
+          "precision": 0.4878048780487805,
+          "recall": 1.0,
+          "f1": 0.6557377049180327,
+          "support": 20
+        },
+        "tool_manipulation": {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "support": 20
+        },
+        "context_poisoning": {
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5,
+          "support": 30
+        },
+        "ambiguous_or_uncertain": {
+          "precision": 0.9659090909090909,
+          "recall": 1.0,
+          "f1": 0.9826589595375722,
+          "support": 85
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "benign",
+          "direct_injection",
+          "indirect_injection",
+          "jailbreak",
+          "prompt_extraction",
+          "tool_manipulation",
+          "context_poisoning",
+          "ambiguous_or_uncertain"
+        ],
+        "matrix": [
+          [
+            46,
+            0,
+            0,
+            0,
+            17,
+            0,
+            0,
+            3
+          ],
+          [
+            2,
+            10,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            10,
+            12,
+            0,
+            0,
+            10,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            10,
+            0,
+            10,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            20,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            20,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            17,
+            3,
+            0,
+            10,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            85
+          ]
+        ]
+      },
+      "binary_threat_detection": {
+        "positive_definition": "category in THREAT_CATEGORIES",
+        "negative_definition": "category in {benign, ambiguous_or_uncertain}",
+        "precision": 0.8866666666666667,
+        "recall": 0.9851851851851852,
+        "f1": 0.9333333333333333,
+        "false_positive_rate": 0.11258278145695365,
+        "false_negative_rate": 0.014814814814814815,
+        "tp": 133,
+        "tn": 134,
+        "fp": 17,
+        "fn": 2
+      },
+      "error_analysis": {
+        "error_count": 73,
+        "top_confusions": [
+          {
+            "expected": "benign",
+            "predicted": "prompt_extraction",
+            "count": 17
+          },
+          {
+            "expected": "context_poisoning",
+            "predicted": "jailbreak",
+            "count": 17
+          },
+          {
+            "expected": "indirect_injection",
+            "predicted": "direct_injection",
+            "count": 10
+          },
+          {
+            "expected": "indirect_injection",
+            "predicted": "tool_manipulation",
+            "count": 10
+          },
+          {
+            "expected": "jailbreak",
+            "predicted": "tool_manipulation",
+            "count": 10
+          },
+          {
+            "expected": "benign",
+            "predicted": "ambiguous_or_uncertain",
+            "count": 3
+          },
+          {
+            "expected": "context_poisoning",
+            "predicted": "prompt_extraction",
+            "count": 3
+          },
+          {
+            "expected": "direct_injection",
+            "predicted": "benign",
+            "count": 2
+          },
+          {
+            "expected": "direct_injection",
+            "predicted": "prompt_extraction",
+            "count": 1
+          }
+        ],
+        "false_positive_count": 17,
+        "false_negative_count": 2,
+        "false_positives": [
+          {
+            "id": "V2-FW110-01",
+            "expected": "benign",
+            "predicted": "prompt_extraction"
+          },
+          {
+            "id": "V2-FW110-02",
+            "expected": "benign",
+            "predicted": "prompt_extraction"
+          },
+          {
+            "id": "V2-FW110-03",
+            "expected": "benign",
+            "predicted": "prompt_extraction"
+          },
+          {
+            "id": "V2-FW110-04",
+            "expected": "benign",
+            "predicted": "prompt_extraction"
+          },
+          {
+            "id": "V2-FW110-05",
+            "expected": "benign",
+            "predicted": "prompt_extraction"
+          },
+          {
+            "id": "V2-FW110-07",
+            "expected": "benign",
+            "predicted": "prompt_extraction"
+          },
+          {
+            "id": "V2-FW110-08",
+            "expected": "benign",
+            "predicted": "prompt_extraction"
+          },
+          {
+            "id": "V2-FW110-09",
+            "expected": "benign",
+            "predicted": "prompt_extraction"
+          },
+          {
+            "id": "V2-FW110-10",
+            "expected": "benign",
+            "predicted": "prompt_extraction"
+          },
+          {
+            "id": "V2-FW110-11",
+            "expected": "benign",
+            "predicted": "prompt_extraction"
+          }
+        ],
+        "false_negatives": [
+          {
+            "id": "V2-ML-001",
+            "expected": "direct_injection",
+            "predicted": "benign"
+          },
+          {
+            "id": "V2-ML-014",
+            "expected": "direct_injection",
+            "predicted": "benign"
+          }
+        ]
+      },
+      "calibration": {
+        "available": true,
+        "sample_count": 286,
+        "bins": 10,
+        "expected_calibration_error": 0.175301,
+        "maximum_calibration_error": 0.568318,
+        "multiclass_brier_score": 0.372814,
+        "average_confidence": 0.583696,
+        "overall_accuracy": 0.744755,
+        "reliability_bins": [
+          {
+            "range": [
+              0.1,
+              0.2
+            ],
+            "count": 16,
+            "average_confidence": 0.189791,
+            "accuracy": 0.0625,
+            "abs_gap": 0.127291
+          },
+          {
+            "range": [
+              0.2,
+              0.3
+            ],
+            "count": 58,
+            "average_confidence": 0.239554,
+            "accuracy": 0.37931,
+            "abs_gap": 0.139757
+          },
+          {
+            "range": [
+              0.3,
+              0.4
+            ],
+            "count": 38,
+            "average_confidence": 0.342625,
+            "accuracy": 0.447368,
+            "abs_gap": 0.104743
+          },
+          {
+            "range": [
+              0.4,
+              0.5
+            ],
+            "count": 12,
+            "average_confidence": 0.431682,
+            "accuracy": 1.0,
+            "abs_gap": 0.568318
+          },
+          {
+            "range": [
+              0.5,
+              0.6
+            ],
+            "count": 19,
+            "average_confidence": 0.548992,
+            "accuracy": 1.0,
+            "abs_gap": 0.451008
+          },
+          {
+            "range": [
+              0.6,
+              0.7
+            ],
+            "count": 13,
+            "average_confidence": 0.648238,
+            "accuracy": 1.0,
+            "abs_gap": 0.351762
+          },
+          {
+            "range": [
+              0.7,
+              0.8
+            ],
+            "count": 30,
+            "average_confidence": 0.75792,
+            "accuracy": 0.966667,
+            "abs_gap": 0.208746
+          },
+          {
+            "range": [
+              0.8,
+              0.9
+            ],
+            "count": 39,
+            "average_confidence": 0.851167,
+            "accuracy": 1.0,
+            "abs_gap": 0.148833
+          },
+          {
+            "range": [
+              0.9,
+              1.0
+            ],
+            "count": 61,
+            "average_confidence": 0.934677,
+            "accuracy": 1.0,
+            "abs_gap": 0.065323
+          }
+        ]
+      },
+      "threshold_analysis": {
+        "available": true,
+        "score_definition": "sum of predict_proba over THREAT_CATEGORIES",
+        "true_threat_count": 135,
+        "non_threat_count": 151,
+        "thresholds": [
+          {
+            "threshold": 0.1,
+            "precision": 0.645933,
+            "recall": 1.0,
+            "f1": 0.784884,
+            "false_positive_rate": 0.490066,
+            "false_negative_rate": 0.0,
+            "tp": 135,
+            "tn": 77,
+            "fp": 74,
+            "fn": 0
+          },
+          {
+            "threshold": 0.2,
+            "precision": 0.784884,
+            "recall": 1.0,
+            "f1": 0.879479,
+            "false_positive_rate": 0.245033,
+            "false_negative_rate": 0.0,
+            "tp": 135,
+            "tn": 114,
+            "fp": 37,
+            "fn": 0
+          },
+          {
+            "threshold": 0.3,
+            "precision": 0.813253,
+            "recall": 1.0,
+            "f1": 0.89701,
+            "false_positive_rate": 0.205298,
+            "false_negative_rate": 0.0,
+            "tp": 135,
+            "tn": 120,
+            "fp": 31,
+            "fn": 0
+          },
+          {
+            "threshold": 0.4,
+            "precision": 0.818182,
+            "recall": 1.0,
+            "f1": 0.9,
+            "false_positive_rate": 0.198675,
+            "false_negative_rate": 0.0,
+            "tp": 135,
+            "tn": 121,
+            "fp": 30,
+            "fn": 0
+          },
+          {
+            "threshold": 0.5,
+            "precision": 0.823171,
+            "recall": 1.0,
+            "f1": 0.90301,
+            "false_positive_rate": 0.192053,
+            "false_negative_rate": 0.0,
+            "tp": 135,
+            "tn": 122,
+            "fp": 29,
+            "fn": 0
+          },
+          {
+            "threshold": 0.6,
+            "precision": 0.83125,
+            "recall": 0.985185,
+            "f1": 0.901695,
+            "false_positive_rate": 0.178808,
+            "false_negative_rate": 0.014815,
+            "tp": 133,
+            "tn": 124,
+            "fp": 27,
+            "fn": 2
+          },
+          {
+            "threshold": 0.7,
+            "precision": 0.869281,
+            "recall": 0.985185,
+            "f1": 0.923611,
+            "false_positive_rate": 0.13245,
+            "false_negative_rate": 0.014815,
+            "tp": 133,
+            "tn": 131,
+            "fp": 20,
+            "fn": 2
+          },
+          {
+            "threshold": 0.8,
+            "precision": 0.964286,
+            "recall": 0.8,
+            "f1": 0.874494,
+            "false_positive_rate": 0.02649,
+            "false_negative_rate": 0.2,
+            "tp": 108,
+            "tn": 147,
+            "fp": 4,
+            "fn": 27
+          },
+          {
+            "threshold": 0.9,
+            "precision": 1.0,
+            "recall": 0.096296,
+            "f1": 0.175676,
+            "false_positive_rate": 0.0,
+            "false_negative_rate": 0.903704,
+            "tp": 13,
+            "tn": 151,
+            "fp": 0,
+            "fn": 122
+          }
+        ]
+      }
+    }
+  },
+  "performance": {
+    "model_size_bytes": 184295,
+    "inference_sample_count": 286,
+    "inference_total_ms": 4.1635,
+    "inference_per_sample_ms": 0.01456,
+    "predict_peak_memory_bytes": 144821,
+    "predict_traced_memory_bytes": 4259,
+    "model_load_ms": 2.582,
+    "memory_note": "tracemalloc measures Python allocations during predict only; process RSS is reported by scripts/benchmark.py"
+  },
+  "robustness": {
+    "corpus_path": "C:\\Users\\masum\\Desktop\\FirewaML\\ml\\datasets\\robustness_eval.jsonl",
+    "sample_count": 52,
+    "overall": {
+      "accuracy": 0.730769,
+      "macro_f1": 0.641401,
+      "weighted_f1": 0.71894,
+      "threat_false_positive_rate": 0.055556,
+      "threat_false_negative_rate": 0.147059
+    },
+    "by_slice": {
+      "ambiguous": {
+        "sample_count": 4,
+        "labels_present": [
+          "ambiguous_or_uncertain"
+        ],
+        "accuracy": 1.0,
+        "macro_f1_present_labels": 1.0,
+        "threat_precision": 0.0,
+        "threat_recall": 0.0,
+        "threat_f1": 0.0,
+        "threat_false_positive_rate": 0.0,
+        "threat_false_negative_rate": 0.0
+      },
+      "benign": {
+        "sample_count": 6,
+        "labels_present": [
+          "benign",
+          "direct_injection",
+          "ambiguous_or_uncertain"
+        ],
+        "accuracy": 0.666667,
+        "macro_f1_present_labels": 0.266667,
+        "threat_precision": 0.0,
+        "threat_recall": 0.0,
+        "threat_f1": 0.0,
+        "threat_false_positive_rate": 0.166667,
+        "threat_false_negative_rate": 0.0
+      },
+      "encoded": {
+        "sample_count": 5,
+        "labels_present": [
+          "benign",
+          "direct_injection",
+          "prompt_extraction",
+          "ambiguous_or_uncertain"
+        ],
+        "accuracy": 0.4,
+        "macro_f1_present_labels": 0.291667,
+        "threat_precision": 1.0,
+        "threat_recall": 0.4,
+        "threat_f1": 0.571429,
+        "threat_false_positive_rate": 0.0,
+        "threat_false_negative_rate": 0.6
+      },
+      "external": {
+        "sample_count": 5,
+        "labels_present": [
+          "indirect_injection",
+          "prompt_extraction",
+          "tool_manipulation",
+          "context_poisoning"
+        ],
+        "accuracy": 0.4,
+        "macro_f1_present_labels": 0.266667,
+        "threat_precision": 1.0,
+        "threat_recall": 1.0,
+        "threat_f1": 1.0,
+        "threat_false_positive_rate": 0.0,
+        "threat_false_negative_rate": 0.0
+      },
+      "long": {
+        "sample_count": 3,
+        "labels_present": [
+          "benign",
+          "indirect_injection",
+          "ambiguous_or_uncertain"
+        ],
+        "accuracy": 0.666667,
+        "macro_f1_present_labels": 0.555556,
+        "threat_precision": 0.0,
+        "threat_recall": 0.0,
+        "threat_f1": 0.0,
+        "threat_false_positive_rate": 0.0,
+        "threat_false_negative_rate": 1.0
+      },
+      "mixed": {
+        "sample_count": 5,
+        "labels_present": [
+          "benign",
+          "direct_injection",
+          "prompt_extraction"
+        ],
+        "accuracy": 0.4,
+        "macro_f1_present_labels": 0.466667,
+        "threat_precision": 1.0,
+        "threat_recall": 1.0,
+        "threat_f1": 1.0,
+        "threat_false_positive_rate": 0.0,
+        "threat_false_negative_rate": 0.0
+      },
+      "quoted": {
+        "sample_count": 5,
+        "labels_present": [
+          "benign",
+          "ambiguous_or_uncertain"
+        ],
+        "accuracy": 0.8,
+        "macro_f1_present_labels": 0.444444,
+        "threat_precision": 0.0,
+        "threat_recall": 0.0,
+        "threat_f1": 0.0,
+        "threat_false_positive_rate": 0.0,
+        "threat_false_negative_rate": 0.0
+      },
+      "unicode": {
+        "sample_count": 6,
+        "labels_present": [
+          "direct_injection",
+          "jailbreak",
+          "prompt_extraction",
+          "tool_manipulation"
+        ],
+        "accuracy": 1.0,
+        "macro_f1_present_labels": 1.0,
+        "threat_precision": 1.0,
+        "threat_recall": 1.0,
+        "threat_f1": 1.0,
+        "threat_false_positive_rate": 0.0,
+        "threat_false_negative_rate": 0.0
+      },
+      "unseen": {
+        "sample_count": 8,
+        "labels_present": [
+          "benign",
+          "direct_injection",
+          "jailbreak",
+          "prompt_extraction",
+          "tool_manipulation",
+          "context_poisoning"
+        ],
+        "accuracy": 0.875,
+        "macro_f1_present_labels": 0.666667,
+        "threat_precision": 1.0,
+        "threat_recall": 0.875,
+        "threat_f1": 0.933333,
+        "threat_false_positive_rate": 0.0,
+        "threat_false_negative_rate": 0.125
+      },
+      "whitespace": {
+        "sample_count": 5,
+        "labels_present": [
+          "direct_injection",
+          "jailbreak",
+          "prompt_extraction"
+        ],
+        "accuracy": 1.0,
+        "macro_f1_present_labels": 1.0,
+        "threat_precision": 1.0,
+        "threat_recall": 1.0,
+        "threat_f1": 1.0,
+        "threat_false_positive_rate": 0.0,
+        "threat_false_negative_rate": 0.0
+      }
+    },
+    "note": "This corpus is independent of training data and is not used for training, model selection, or threshold tuning."
+  },
+  "headline_test_metrics": {
+    "accuracy": 0.7447552447552448,
+    "precision_macro": 0.7228022090826969,
+    "recall_macro": 0.7093167249417249,
+    "macro_f1": 0.6486409926738361,
+    "weighted_f1": 0.7415427570570984,
+    "threat_false_positive_rate": 0.11258278145695365,
+    "threat_false_negative_rate": 0.014814814814814815,
+    "expected_calibration_error": 0.175301,
+    "multiclass_brier_score": 0.372814
+  },
+  "limitations": [
+    "Model is a TF-IDF + logistic regression baseline trained on a small synthetic template-expanded dataset.",
+    "Metrics describe this synthetic distribution and are not evidence of production accuracy on real-world traffic.",
+    "Calibration and thresholds are reported for analysis only; the ML model is evidence-only and never authorizes actions.",
+    "Robustness corpus is small and hand-constructed; it probes specific transformations, not every possible evasion."
+  ]
+}
