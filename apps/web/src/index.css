@@ -1,0 +1,298 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+   FirewaML — Soft Refined NEUMORPHISM Design Token System
+   Accent: #18C971 (Emerald)
+   Light:  Monochrome cool-clay canvas with soft extruded & inset shadows
+   Dark:   Matte charcoal-slate canvas with tactile dark depth & rim highlights
+   ============================================================================ */
+
+:root {
+  /* Core Canvas & Monochrome Neumorphic Surfaces (Light) */
+  --background: #e9eef3;
+  --foreground: #17212b;
+  --card: #e9eef3;
+  --card-foreground: #17212b;
+  --popover: #edf2f6;
+  --popover-foreground: #17212b;
+
+  /* Sidebar & Structural Layers */
+  --sidebar: #e5ebf1;
+  --sidebar-foreground: #1e2936;
+  --sidebar-border: rgba(142, 158, 178, 0.22);
+  --sidebar-accent: #e5ebf1;
+  --sidebar-accent-foreground: #0e8f4e;
+
+  /* Brand & Emerald Accent (#18C971) */
+  --primary: #18c971;
+  --primary-foreground: #052012;
+  --accent-text: #0e8f4e;
+  --secondary: #e2e8ef;
+  --secondary-foreground: #1f2b38;
+  --muted: #dfe6ee;
+  --muted-foreground: #526171;
+  --accent: rgba(24, 201, 113, 0.14);
+  --accent-foreground: #0c7e44;
+  --illumination: #18c971;
+  --illumination-soft: rgba(24, 201, 113, 0.14);
+
+  /* Semantic Status Tokens (paired with text/icons, never hue-only) */
+  --destructive: #d9384e;
+  --destructive-foreground: #ffffff;
+  --status-allow: #0e8f4e;
+  --status-allow-bg: rgba(24, 201, 113, 0.14);
+  --status-warn: #b45309;
+  --status-warn-bg: rgba(217, 119, 6, 0.13);
+  --status-block: #c81e3a;
+  --status-block-bg: rgba(200, 30, 58, 0.11);
+  --status-grant: #0d7c74;
+  --status-grant-bg: rgba(13, 124, 116, 0.12);
+
+  /* Hairline Edge & Focus */
+  --border: rgba(140, 156, 176, 0.22);
+  --border-strong: rgba(120, 136, 156, 0.36);
+  --input: rgba(140, 156, 176, 0.2);
+  --ring: #18c971;
+
+  /* Soft Refined Neumorphism Shadows (Light) */
+  --neu-raised: 6px 6px 14px rgba(154, 169, 188, 0.46), -6px -6px 14px rgba(255, 255, 255, 0.86);
+  --neu-raised-sm: 4px 4px 9px rgba(154, 169, 188, 0.42), -4px -4px 9px rgba(255, 255, 255, 0.84);
+  --neu-inset: inset 3px 3px 7px rgba(154, 169, 188, 0.44), inset -3px -3px 7px rgba(255, 255, 255, 0.86);
+  --neu-inset-sm: inset 2px 2px 5px rgba(154, 169, 188, 0.38), inset -2px -2px 5px rgba(255, 255, 255, 0.82);
+  --neu-primary-shadow: 4px 4px 12px rgba(24, 201, 113, 0.32), -3px -3px 10px rgba(255, 255, 255, 0.72);
+  --surface-translucent: rgba(233, 238, 243, 0.88);
+  --shadow-subtle: var(--neu-raised);
+  --shadow-popover: 10px 10px 24px rgba(142, 158, 178, 0.46), -8px -8px 20px rgba(255, 255, 255, 0.88);
+
+  /* Chart Palette */
+  --chart-1: #18c971;
+  --chart-2: #0284c7;
+  --chart-3: #0e8f4e;
+  --chart-4: #d97706;
+  --chart-5: #d9384e;
+  --chart-grid: rgba(120, 136, 156, 0.22);
+
+  /* Radius Scale */
+  --radius: 0.875rem;
+}
+
+.dark {
+  /* Core Canvas & Monochrome Neumorphic Surfaces (Dark) */
+  --background: #171c23;
+  --foreground: #ecf2f8;
+  --card: #171c23;
+  --card-foreground: #ecf2f8;
+  --popover: #1b212a;
+  --popover-foreground: #ecf2f8;
+
+  /* Sidebar & Structural Layers */
+  --sidebar: #151a21;
+  --sidebar-foreground: #d8e2ec;
+  --sidebar-border: rgba(255, 255, 255, 0.055);
+  --sidebar-accent: #151a21;
+  --sidebar-accent-foreground: #18c971;
+
+  /* Brand & Emerald Accent (#18C971) */
+  --primary: #18c971;
+  --primary-foreground: #052012;
+  --accent-text: #22db7f;
+  --secondary: #1d242d;
+  --secondary-foreground: #dde6f0;
+  --muted: #1c222b;
+  --muted-foreground: #8f9ead;
+  --accent: rgba(24, 201, 113, 0.14);
+  --accent-foreground: #2ee389;
+  --illumination: #18c971;
+  --illumination-soft: rgba(24, 201, 113, 0.14);
+
+  /* Semantic Status Tokens */
+  --destructive: #f0526a;
+  --destructive-foreground: #160508;
+  --status-allow: #18c971;
+  --status-allow-bg: rgba(24, 201, 113, 0.14);
+  --status-warn: #fbbf24;
+  --status-warn-bg: rgba(251, 191, 36, 0.13);
+  --status-block: #fb7185;
+  --status-block-bg: rgba(251, 113, 133, 0.14);
+  --status-grant: #2dd4bf;
+  --status-grant-bg: rgba(45, 212, 191, 0.14);
+
+  /* Subtle Edge Highlights & Focus */
+  --border: rgba(255, 255, 255, 0.06);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --input: rgba(255, 255, 255, 0.06);
+  --ring: #18c971;
+
+  /* Soft Refined Neumorphism Shadows (Dark) */
+  --neu-raised: 6px 6px 14px rgba(7, 10, 14, 0.76), -5px -5px 12px rgba(41, 50, 62, 0.52);
+  --neu-raised-sm: 4px 4px 9px rgba(7, 10, 14, 0.72), -3px -3px 8px rgba(41, 50, 62, 0.48);
+  --neu-inset: inset 3px 3px 7px rgba(7, 10, 14, 0.76), inset -3px -3px 7px rgba(41, 50, 62, 0.46);
+  --neu-inset-sm: inset 2px 2px 5px rgba(7, 10, 14, 0.72), inset -2px -2px 5px rgba(41, 50, 62, 0.42);
+  --neu-primary-shadow: 4px 4px 14px rgba(24, 201, 113, 0.22), -3px -3px 10px rgba(39, 48, 60, 0.48);
+  --surface-translucent: rgba(23, 28, 35, 0.9);
+  --shadow-subtle: var(--neu-raised);
+  --shadow-popover: 12px 12px 26px rgba(5, 8, 12, 0.84), -6px -6px 16px rgba(41, 50, 62, 0.42);
+
+  /* Chart Palette */
+  --chart-1: #18c971;
+  --chart-2: #38bdf8;
+  --chart-3: #22db7f;
+  --chart-4: #fbbf24;
+  --chart-5: #fb7185;
+  --chart-grid: rgba(148, 163, 184, 0.14);
+}
+
+@theme inline {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent-text: var(--accent-text);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-illumination: var(--illumination);
+  --color-status-allow: var(--status-allow);
+  --color-status-warn: var(--status-warn);
+  --color-status-block: var(--status-block);
+  --color-status-grant: var(--status-grant);
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 3px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    min-height: 100vh;
+    transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .dark body {
+    letter-spacing: 0.008em;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Soft Refined Neumorphism Surface Utilities */
+.neu-raised,
+.ethereal-surface {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--neu-raised);
+}
+
+.neu-raised-sm {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--neu-raised-sm);
+}
+
+.neu-inset {
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  box-shadow: var(--neu-inset);
+}
+
+.neu-inset-sm {
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  box-shadow: var(--neu-inset-sm);
+}
+
+.neu-button {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--neu-raised-sm);
+  transition: box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1), transform 150ms cubic-bezier(0.16, 1, 0.3, 1), color 150ms ease;
+}
+
+.neu-button:hover:not(:disabled) {
+  color: var(--foreground);
+}
+
+.neu-button:active:not(:disabled) {
+  box-shadow: var(--neu-inset-sm);
+  transform: scale(0.99);
+}
+
+.ethereal-glass {
+  background-color: var(--surface-translucent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

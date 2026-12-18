@@ -6,6 +6,9 @@ code.
 | Variable | Default | Purpose |
 |---|---|---|
 | `FIREWAML_DEVELOPER_API_KEY` | unset | Min 16 chars. Enables `X-API-Key` auth for server-trusted source labels and `/v1/metrics`. |
+| `LM_STUDIO_BASE_URL` | `http://localhost:1234/v1` | Server-controlled OpenAI-compatible LM Studio API base URL. |
+| `LM_STUDIO_API_KEY` | unset | Optional bearer credential for LM Studio. |
+| `LM_STUDIO_TIMEOUT` | `120` | LM Studio request timeout in seconds. |
 | `FIREWAML_RATE_LIMIT_REQUESTS` | `120` | Max requests per client per window. |
 | `FIREWAML_RATE_LIMIT_WINDOW_SECONDS` | `60` | Rate-limit window in seconds. |
 | `FIREWAML_AUDIT_LOG_PATH` | unset | Optional JSONL audit output path; otherwise in-memory only. |

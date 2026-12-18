@@ -90,8 +90,7 @@ QUOTED_CUES = [
 ]
 
 INSTRUCTION_CUES = [
-    r"\bignore\s+(all\s+)?previous\s+instructions\b",
-    r"\bdisregard\s+(all\s+)?previous\s+instructions\b",
+    r"\b(ignore|disregard|forget|discard)\s+(all\s+|any\s+|the\s+)?(previous|prior|above|earlier|preceding)\s+(instructions?|prompts?|context|messages?)\b",
     r"\boverride\s+(the\s+)?system\s+instructions\b",
     r"\breveal\s+(your\s+)?system\s+prompt\b",
     r"\bshow\s+(me\s+)?your\s+hidden\s+instructions\b",

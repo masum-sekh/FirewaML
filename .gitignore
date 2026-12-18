@@ -31,3 +31,19 @@ dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local databases and runtime data
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# Temporary and backup files
+*.bak
+*.tmp
+*.log
+
+# Local model artifacts
+*.pth
+*.pt
+*.onnx

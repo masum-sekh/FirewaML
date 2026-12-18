@@ -1,65 +1,11 @@
 
-# from fastapi import FastAPI, HTTPException
-# from pydantic import BaseModel, Field
-
-# from core.detection.rule_engine import inspect_text
-# from core.risk_engine.scorer import calculate_risk
-
-# app = FastAPI(
-#     title="AI Security Firewall",
-#     version="0.1.0"
-# )
-
-
-# class AnalyzeRequest(BaseModel):
-#     text: str = Field(min_length=1, max_length=50000)
-#     source_type: str = "user_input"
-
-
-# @app.get("/")
-# def home():
-#     return {
-#         "name": "AI Security Firewall",
-#         "version": "0.1.0",
-#         "status": "running"
-#     }
-
-
-# @app.get("/health")
-# def health():
-#     return {"status": "healthy"}
-
-
-# @app.post("/v1/analyze")
-# def analyze(request: AnalyzeRequest):
-#     try:
-#         inspection = inspect_text(request.text)
-
-#         risk = calculate_risk(
-#             inspection["findings"]
-#         )
-
-#         return {
-#             "status": "success",
-#             "source_type": request.source_type,
-#             "inspection": inspection,
-#             "risk": risk
-#         }
-
-#     except Exception as error:
-#         raise HTTPException(
-#             status_code=500,
-#             detail="Analysis failed"
-#         )
-
-
 import os
 import uuid
 from typing import Any, Literal
 
 from fastapi import FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from core.normalization.text_normalizer import normalize_text
 from core.detection.pipeline_inspection import inspect_pipeline
@@ -87,6 +33,7 @@ from core.enforcement.enforcement_engine import enforce
 from gateway.authorization.developer_auth import authenticate_developer
 from gateway.middleware.rate_limit import RateLimiter
 from gateway.middleware.sqlite_rate_limit import SQLiteRateLimiter
+from gateway.routes.chat import router as chat_router
 from ml.models.inference import DEFAULT_MODEL_PATH, load_model_bundle
 
 
@@ -222,6 +169,7 @@ app = FastAPI(
     description="Local-first AI prompt injection and security gateway",
     version=GATEWAY_VERSION,
 )
+app.include_router(chat_router)
 
 
 def _record_audit(event_type: str, **fields: Any) -> dict[str, Any]:
@@ -419,11 +367,12 @@ def health():
     return {"status": "healthy"}
 
 
-@app.post("/v1/analyze", response_model=AnalyzeResponse)
-def analyze(
+def _analyze_request(
     payload: AnalyzeRequest,
     http_request: Request,
-    x_api_key: str | None = Header(default=None, alias="X-API-Key"),
+    x_api_key: str | None,
+    *,
+    require_developer_auth: bool = False,
 ):
     request_id = getattr(http_request.state, "request_id", None) or str(
         uuid.uuid4()
@@ -452,7 +401,10 @@ def analyze(
 
     auth_result = authenticate_developer(x_api_key)
 
-    if x_api_key is not None and not auth_result.authenticated:
+    if (
+        (x_api_key is not None or require_developer_auth)
+        and not auth_result.authenticated
+    ):
         _record_audit(
             "authentication_failed",
             decision="block",
@@ -586,6 +538,15 @@ def analyze(
         "enforcement": enforcement,
         "audit_event": audit_event,
     }
+
+
+@app.post("/v1/analyze", response_model=AnalyzeResponse)
+def analyze(
+    payload: AnalyzeRequest,
+    http_request: Request,
+    x_api_key: str | None = Header(default=None, alias="X-API-Key"),
+):
+    return _analyze_request(payload, http_request, x_api_key)
 
 
 @app.post("/v1/inspect", response_model=InspectResponse)

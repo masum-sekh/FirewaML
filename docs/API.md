@@ -42,6 +42,13 @@ Request: `risk_score` (0..100), `requested_effect`, `context_valid`,
 Response: `decision`, `reason`, `policy`, `enforcement`,
 `privileged_execution_allowed` (always false).
 
+### `POST /v1/chat/completions`
+OpenAI-compatible chat request forwarded to the configured LM Studio provider
+only after the FirewaML analysis and policy pipeline returns `allow`. Requires
+`X-API-Key` matching `FIREWAML_DEVELOPER_API_KEY`; missing or invalid
+credentials are rejected. The request messages are analyzed as untrusted
+user input, and audit events retain only a content hash and length.
+
 ### `GET /v1/metrics`
 Requires `X-API-Key` matching the configured developer key. Returns gateway
 version, audit aggregate stats, rate-limit config, ML model metadata, and
@@ -49,7 +56,8 @@ version, audit aggregate stats, rate-limit config, ML model metadata, and
 
 ## Headers
 
-- `X-API-Key`: developer key for server-trusted source types and `/v1/metrics`.
+- `X-API-Key`: developer key required for chat and metrics; also used for
+  server-trusted source types.
 - `X-Request-ID`: optional client request ID (echoed; generated if absent).
 - `Retry-After`: present on 429 responses.
 
@@ -57,9 +65,10 @@ version, audit aggregate stats, rate-limit config, ML model metadata, and
 
 - 200 success
 - 401 invalid/missing developer key where required
-- 403 server-trusted source without authentication
+- 403 policy-denied chat request or server-trusted source without authentication
 - 422 schema/validation error or oversized input
 - 429 rate limit exceeded
+- 502 provider request failed
 
 ## Audit events
 

@@ -1,12 +1,14 @@
-# FirewaML
+﻿# FirewaML
 
-Local-first AI security firewall that detects, evaluates, and constrains prompt
-injection, jailbreaks, indirect injection, context poisoning, prompt extraction,
-tool manipulation, sensitive-data extraction, and related evasion attempts.
+**A Local-First, Policy-Driven AI Security Firewall**
 
-This repository is a development prototype. Deterministic detection is the
-primary security control; the ML classifier is evidence only and is not
-production-calibrated. Privileged execution is intentionally disabled.
+FirewaML is an independent AI security layer designed to inspect, evaluate, and constrain interactions between applications, AI agents, and Large Language Models (LLMs).
+
+It focuses on detecting prompt injection, jailbreaks, indirect injection, context poisoning, prompt extraction, tool manipulation, sensitive-data extraction, and related adversarial input patterns.
+
+Rather than relying exclusively on an AI classifier, FirewaML combines deterministic security rules, context and provenance validation, risk assessment, policy enforcement, optional ML evidence, and privacy-preserving auditing.
+
+> **Project status:** Development prototype. Deterministic detection is the primary security control. The ML classifier is evidence-only and is not production-calibrated. Privileged execution is intentionally disabled.
 
 ## Current capabilities
 
@@ -69,17 +71,6 @@ See `docs/MODEL_TRAINING.md` and `ml/evaluation/baseline_metrics.json`.
 
 ## Running the gateway
 
-### Initial Setup (First Time Only)
-
-```powershell
-cd FirewaML
-python -m venv .venv
-.venv\Scripts\python.exe -m pip --upgrade pip
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-### Start The Gateway
-
 ```powershell
 .venv\Scripts\python.exe -m uvicorn gateway.api.main:app --reload
 ```
@@ -105,45 +96,226 @@ Environment configuration (see `docs/CONFIGURATION.md`):
 
 ```powershell
 .venv\Scripts\python.exe -m ml.datasets.generate_dataset
+```
+
+### Validate Dataset
+
+```
 .venv\Scripts\python.exe -m ml.datasets.validate_dataset ml\datasets\firewaml_dataset_v2.jsonl
+```
+
+### Dataset Statistics
+
+```
 .venv\Scripts\python.exe -m ml.datasets.dataset_statistics ml\datasets\firewaml_dataset_v2.jsonl
+```
+
+### Train Baseline
+
+```
 .venv\Scripts\python.exe -m ml.training.baseline
 ```
 
-## Running tests
+Dataset quality, class balance, near-duplicates, and group-aware splitting should be reviewed before interpreting evaluation results.
 
-```powershell
+---
+
+## Testing
+
+FirewaML uses pytest for unit and integration testing.
+
+### Run Unit Tests
+
+```
 .venv\Scripts\python.exe -m pytest tests\unit -v
-.venv\Scripts\python.exe -m pytest tests\integration -v
-.venv\Scripts\python.exe -m pytest tests -q
 ```
 
-Latest verified run: **637 passed, 1 third-party deprecation warning**.
+### Run Integration Tests
 
-## Repository map
+```
+.venv\Scripts\python.exe -m pytest tests\integration -v
+```
 
-- `core/`: normalization, detection, context trust, risk, policy, enforcement,
-  audit (including SQLite-backed persistent audit).
-- `gateway/`: FastAPI app, developer auth, rate limiter (including SQLite-backed
-  persistent rate limiting), authorization endpoints.
-- `ml/`: datasets, preprocessing, training, evaluation, models.
-- `sdk/python/firewaml/`: Python SDK and optional adapters.
-- `tests/`: unit and integration tests.
-- `docs/`: architecture, threat model, security, API, dataset, training,
-  integration, installation, configuration, testing, implementation status,
-  changelog.
-- `apps/`: browser extension scaffold; desktop and Android plans.
+### Run Complete Test Suite
 
-## Known limitations
+```
+.venv\Scripts\python.exe -m pytest -q
+```
 
-- Detection is deterministic heuristics plus a small synthetic ML model; not a
-  substitute for a calibrated, independently evaluated system.
-- A gateway only protects traffic explicitly routed through it.
-- Authorization grant issuance/revocation is wired into the gateway but
-  privileged execution stays disabled.
-- Developer auth is one configured API key; no multi-key/tenant model.
-- Dataset is synthetic (~2,339 raw records) below the ~10,000 long-term target.
-- Desktop and Android apps are not implemented; browser extension is an
-  unverified scaffold.
+### Latest Verified Test Results
 
-See `docs/IMPLEMENTATION_STATUS.md` for the full status report.
+**Verification date: December 18, 2026**
+
+Result | Count
+
+Passed | 606
+
+Skipped | 1
+
+Failed | 0
+
+Warnings | 1
+
+Execution time | 8.65 seconds
+
+The skipped test is the optional browser-extension integration test. The extension was intentionally removed and is planned for future development.
+
+The remaining warning concerns a third-party Starlette/httpx test-client deprecation.
+
+These results represent the latest recorded local verification, not a guarantee that every deployment environment will produce identical results.
+
+---
+
+## Repository Structure
+
+```
+FirewaML/
+│
+├── apps/
+│   └── web/                 # React frontend
+│
+├── core/
+│   ├── audit/                # Audit infrastructure
+│   ├── context_trust/        # Context and provenance validation
+│   ├── detection/            # Deterministic detection
+│   ├── enforcement/          # Enforcement controls
+│   ├── normalization/        # Input normalization
+│   ├── policy_engine/        # Policy decisions
+│   └── risk_engine/          # Risk assessment
+│
+├── gateway/
+│   ├── api/                  # FastAPI application
+│   ├── authorization/        # Authorization components
+│   ├── middleware/           # Gateway middleware
+│   ├── routes/               # API routes
+│   └── ...                   # Authentication and rate limiting
+│
+├── providers/                # LLM provider integrations
+│
+├── sdk/
+│   └── python/
+│       └── firewaml/         # Python SDK
+│
+├── ml/
+│   ├── datasets/             # Dataset utilities
+│   ├── preprocessing/        # Feature preparation
+│   ├── training/             # Model training
+│   ├── evaluation/           # Evaluation results
+│   └── models/               # Model artifacts
+│
+├── tests/
+│   ├── unit/
+│   └── integration/
+│
+├── docs/                     # Technical documentation
+│
+├── requirements.txt
+└── README.md
+```
+
+The browser extension is not currently included in the repository.
+
+---
+
+## Known Limitations
+
+FirewaML is a development prototype, not a production-certified security product.
+
+Current limitations include:
+
+1. **Heuristic detection:** Deterministic rules cannot identify every possible attack or adversarial variation.
+2. **Limited ML training data:** The current synthetic dataset contains approximately 2,339 raw records.
+3. **ML calibration:** The classifier is not production-calibrated and cannot act as an authorization authority.
+4. **Gateway coverage:** Only traffic routed through FirewaML receives its protection.
+5. **Privileged execution:** Actual privileged tool execution remains disabled.
+6. **Authentication model:** Developer authentication currently uses one configured API key rather than a complete multi-tenant identity system.
+7. **Provider dependencies:** Model inference depends on the availability and configuration of the selected provider.
+8. **Application coverage:** The React web frontend is under development. Desktop, Android, and browser-extension applications are not currently implemented.
+9. **Independent validation:** Further external security evaluation and adversarial testing are required before production deployment.
+
+FirewaML should be deployed with additional application-level security controls and should not be treated as a guarantee against prompt injection or other LLM attacks.
+
+---
+
+## Development Roadmap
+
+The following represents planned development, not a claim that these features are already implemented.
+
+### Security and Core Engine
+
+- Expand adversarial detection coverage.
+- Improve multilingual and obfuscation detection.
+- Strengthen context and provenance validation.
+- Improve policy consistency and explainability.
+- Expand security regression testing.
+
+### Gateway and Integrations
+
+- Expand provider compatibility.
+- Improve provider failure handling.
+- Strengthen SDK integration examples.
+- Develop independently enforceable tool-execution boundaries.
+
+### ML and Evaluation
+
+- Expand and diversify the dataset.
+- Improve model calibration and evaluation.
+- Add more realistic adversarial samples.
+- Evaluate false-positive and false-negative behavior.
+- Maintain strict separation between ML evidence and authorization.
+
+### Applications
+
+- Continue development of the React web dashboard.
+- Develop the planned browser extension.
+- Explore desktop and Android applications.
+
+### Production Readiness
+
+- Review deployment architecture.
+- Improve operational monitoring.
+- Strengthen secret and configuration management.
+- Perform independent security assessments.
+- Establish backup and recovery procedures.
+
+---
+
+## Documentation
+
+For additional technical information, consult:
+
+Document | Description
+
+`docs/ARCHITECTURE.md` | System architecture
+
+`docs/THREAT_MODEL.md` | Threat model
+
+`docs/SECURITY.md` | Security design
+
+`docs/API.md` | API reference
+
+`docs/CONFIGURATION.md` | Environment configuration
+
+`docs/MODEL_TRAINING.md` | Model training
+
+`docs/IMPLEMENTATION_STATUS.md` | Implementation status
+
+`docs/CHANGELOG.md` | Project changes
+
+`docs/TESTING.md` | Testing guidance
+
+Check the actual repository documentation for the latest available files.
+
+---
+
+## Project Philosophy
+
+FirewaML is built around a central idea:
+
+**AI systems should not be trusted to determine their own security boundaries.**
+
+Detection, authorization, policy, and enforcement should remain independently defined and verifiable.
+
+The objective is to provide applications and AI agents with a transparent, policy-driven security layer that helps constrain unsafe model interactions while preserving flexibility in model and provider selection.
+
+**FirewaML — Security between your application and AI.**
