@@ -1,20 +1,59 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# FirewaML Web Console
 
-# Run and deploy your AI Studio app
+The FirewaML frontend is a React and TypeScript dashboard built with Vite. It
+connects to the FirewaML FastAPI gateway through a development-server proxy.
+The dashboard includes prompt inspection, overview metrics, threat
+intelligence, audit logs, policies, authorization, provider status, analytics,
+and application settings.
 
-This contains everything you need to run your app locally.
+For complete repository setup—including the backend, environment variables,
+and testing—see the [Getting Started Guide](../../docs/GETTING_STARTED.md).
 
-View your app in AI Studio: https://ai.studio/apps/07dfe72c-fab1-4dd4-a058-c0478fad0bff
+## Prerequisites
 
-## Run Locally
+- Node.js
+- Bun (the frontend lockfile is `bun.lock`)
+- A running FirewaML gateway on `http://127.0.0.1:8765`
 
-**Prerequisites:**  Node.js
+## Install and run
 
+From this directory (`apps/web`):
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+```powershell
+bun install --frozen-lockfile
+```
+
+If the gateway requires developer authentication, create `.env.local` in
+`apps/web` with the same development key configured for the backend:
+
+```dotenv
+FIREWAML_DEV_API_KEY=your-temporary-development-key
+```
+
+This key is read by Vite and attached server-side to proxied API requests. Do
+not add it to frontend code or commit it. Restart the Vite server after
+changing this file.
+
+Start the development server:
+
+```powershell
+bun run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). Requests under
+`/api/firewaml` are proxied to `http://127.0.0.1:8765`.
+
+The root [Getting Started Guide](../../docs/GETTING_STARTED.md) has the
+instructions for installing and starting the gateway.
+
+## Available scripts
+
+| Command | Description |
+| --- | --- |
+| `bun run dev` | Start the Vite development server on port 3000 |
+| `bun run lint` | Run the TypeScript check |
+| `bun run build` | Create a production build in `dist/` |
+| `bun run preview` | Preview the production build locally |
+
+Use the corresponding `npm run <script>` command if dependencies were
+installed with npm instead.
