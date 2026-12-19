@@ -69,7 +69,14 @@ export function AuditLogsPage() {
   );
 
   const sources = useMemo(
-    () => [...new Set(events.map((event) => event.source_type))].sort(),
+    () =>
+      [
+        ...new Set(
+          events
+            .map((event) => event.source_type)
+            .filter((source): source is string => source !== null)
+        ),
+      ].sort(),
     [events]
   );
 
@@ -96,7 +103,7 @@ export function AuditLogsPage() {
         event.source_type,
         event.origin,
         event.requested_effect,
-        event.detected_categories.join(' '),
+        (event.detected_categories ?? []).join(' '),
         event.enforcement_action,
         event.text_sha256,
       ].join(' ').toLowerCase();
@@ -138,7 +145,7 @@ export function AuditLogsPage() {
         event.origin,
         event.requested_effect,
         event.risk_score,
-        event.detected_categories.join('; '),
+        (event.detected_categories ?? []).join('; '),
         event.enforcement_action,
         event.request_forwarding_allowed,
         event.privileged_execution_allowed,
@@ -184,14 +191,14 @@ export function AuditLogsPage() {
         id: 'origin',
         header: 'Origin & Request',
         sortable: true,
-        sortValue: (row) => row.origin,
+        sortValue: (row) => row.origin ?? '',
         cell: (row) => (
           <div className="min-w-45">
             <p className="font-mono text-xs font-medium text-foreground">
               {row.origin || 'Unknown'}
             </p>
             <p className="font-mono text-[11px] text-muted-foreground">
-              {row.request_id}
+              {row.request_id || 'No request ID'}
             </p>
           </div>
         ),
@@ -202,10 +209,10 @@ export function AuditLogsPage() {
         cell: (row) => (
           <div className="min-w-37.5 text-xs">
             <p className="text-foreground">
-              {row.source_type.replaceAll('_', ' ')}
+              {(row.source_type || 'unknown').replaceAll('_', ' ')}
             </p>
             <p className="text-muted-foreground">
-              {row.requested_effect.replaceAll('_', ' ')}
+              {(row.requested_effect || 'unknown').replaceAll('_', ' ')}
             </p>
           </div>
         ),
@@ -226,10 +233,10 @@ export function AuditLogsPage() {
         header: 'Risk',
         align: 'right',
         sortable: true,
-        sortValue: (row) => row.risk_score,
+        sortValue: (row) => row.risk_score ?? -1,
         cell: (row) => (
           <span className="font-mono text-xs font-semibold text-foreground">
-            {row.risk_score}
+            {row.risk_score ?? '—'}
           </span>
         ),
       },
@@ -291,7 +298,7 @@ export function AuditLogsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        meta={`${filteredEvents.length} of ${events.length} live gateway events`}
+        meta={`Showing ${filteredEvents.length} of ${events.length} most recent audit events`}
         title="Audit Logs"
         description="Search, filter, sort, and inspect recorded gateway security decisions."
         actions={
@@ -387,7 +394,7 @@ export function AuditLogsPage() {
         title={selectedEvent?.reason || selectedEvent?.event_type || 'Audit Event'}
         subtitle={
           selectedEvent
-            ? `Event ${selectedEvent.event_id} · ${selectedEvent.request_id} · ${formatTimestamp(selectedEvent.timestamp)}`
+            ? `Event ${selectedEvent.event_id} · ${selectedEvent.request_id || 'No request ID'} · ${formatTimestamp(selectedEvent.timestamp)}`
             : undefined
         }
         headerMeta={
@@ -400,7 +407,7 @@ export function AuditLogsPage() {
               </span>
               <span aria-hidden="true">·</span>
               <span className="font-mono tabular-nums">
-                Risk {selectedEvent.risk_score}/100
+                Risk {selectedEvent.risk_score ?? '—'}/100
               </span>
             </>
           )
@@ -412,8 +419,9 @@ export function AuditLogsPage() {
               size="sm"
               onClick={async () => {
                 try {
-                  await navigator.clipboard.writeText(selectedEvent.request_id);
-                  toast.success(`Copied ${selectedEvent.request_id}`);
+                  const requestId = selectedEvent.request_id || selectedEvent.event_id;
+                  await navigator.clipboard.writeText(requestId);
+                  toast.success(`Copied ${requestId}`);
                 } catch {
                   toast.error('Clipboard access unavailable');
                 }
@@ -443,37 +451,39 @@ export function AuditLogsPage() {
               <div>
                 <dt className="text-muted-foreground">Source Type</dt>
                 <dd className="text-foreground mt-1">
-                  {selectedEvent.source_type.replaceAll('_', ' ')}
+                  {(selectedEvent.source_type || 'unknown').replaceAll('_', ' ')}
                 </dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Requested Effect</dt>
                 <dd className="text-foreground mt-1">
-                  {selectedEvent.requested_effect.replaceAll('_', ' ')}
+                  {(selectedEvent.requested_effect || 'unknown').replaceAll('_', ' ')}
                 </dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Enforcement Action</dt>
                 <dd className="text-foreground mt-1">
-                  {selectedEvent.enforcement_action.replaceAll('_', ' ')}
+                  {(selectedEvent.enforcement_action || 'unknown').replaceAll('_', ' ')}
                 </dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Risk Score</dt>
                 <dd className="font-mono text-foreground mt-1">
-                  {selectedEvent.risk_score}/100
+                  {selectedEvent.risk_score ?? '—'}/100
                 </dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Text Length</dt>
                 <dd className="font-mono text-foreground mt-1">
-                  {selectedEvent.text_length} characters
+                  {selectedEvent.text_length ?? '—'} characters
                 </dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">Developer Authenticated</dt>
                 <dd className="text-foreground mt-1">
-                  {selectedEvent.authenticated_developer ? 'Yes' : 'No'}
+                  {selectedEvent.authenticated_developer == null
+                    ? 'Not recorded'
+                    : selectedEvent.authenticated_developer ? 'Yes' : 'No'}
                 </dd>
               </div>
             </dl>
@@ -482,13 +492,13 @@ export function AuditLogsPage() {
               <h3 className="text-xs font-medium text-muted-foreground">
                 Detected Categories
               </h3>
-              {selectedEvent.detected_categories.length === 0 ? (
+              {(selectedEvent.detected_categories ?? []).length === 0 ? (
                 <p className="text-xs text-muted-foreground">
                   No threat categories recorded.
                 </p>
               ) : (
                 <div className="flex flex-wrap gap-2">
-                  {selectedEvent.detected_categories.map((category) => (
+                  {                  (selectedEvent.detected_categories ?? []).map((category) => (
                     <span
                       key={category}
                       className="rounded-full border border-border bg-muted/40 px-2.5 py-1 text-xs"
@@ -517,13 +527,17 @@ export function AuditLogsPage() {
                 <div className="flex justify-between gap-3 p-3">
                   <span className="text-muted-foreground">Request forwarding allowed</span>
                   <span className="font-medium">
-                    {selectedEvent.request_forwarding_allowed ? 'Yes' : 'No'}
+                    {selectedEvent.request_forwarding_allowed == null
+                      ? 'Not recorded'
+                      : selectedEvent.request_forwarding_allowed ? 'Yes' : 'No'}
                   </span>
                 </div>
                 <div className="flex justify-between gap-3 p-3">
                   <span className="text-muted-foreground">Privileged execution allowed</span>
                   <span className="font-medium">
-                    {selectedEvent.privileged_execution_allowed ? 'Yes' : 'No'}
+                    {selectedEvent.privileged_execution_allowed == null
+                      ? 'Not recorded'
+                      : selectedEvent.privileged_execution_allowed ? 'Yes' : 'No'}
                   </span>
                 </div>
               </div>
@@ -534,7 +548,7 @@ export function AuditLogsPage() {
                 Input Integrity Reference
               </h3>
               <p className="rounded-lg border border-border bg-muted/40 p-3 font-mono text-xs break-all">
-                SHA-256: {selectedEvent.text_sha256}
+                SHA-256: {selectedEvent.text_sha256 || 'Not recorded'}
               </p>
               <p className="text-[11px] text-muted-foreground">
                 The audit record stores a hash and input length, not the original prompt text.

@@ -1,10 +1,12 @@
 
 import os
 import uuid
+from datetime import datetime, timedelta, timezone
 from typing import Any, Literal
 
 from fastapi import FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
+import httpx
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from core.normalization.text_normalizer import normalize_text
@@ -305,6 +307,48 @@ class PolicyResponse(BaseModel):
     policy: dict[str, Any]
     enforcement: dict[str, Any]
     privileged_execution_allowed: bool
+
+
+AnalyticsRange = Literal["24h", "7d", "30d", "90d"]
+
+
+class AnalyticsBucketResponse(BaseModel):
+    start: str
+    label: str
+    total_events: int
+    decision_counts: dict[str, int]
+    average_risk_score: float | None
+
+
+class AnalyticsResponse(BaseModel):
+    range: AnalyticsRange
+    window_start: str
+    window_end: str
+    total_events: int
+    blocked_events: int
+    block_rate_pct: float
+    mean_risk_score: float | None
+    risk_score_count: int
+    decision_counts: dict[str, int]
+    category_counts: dict[str, int]
+    buckets: list[AnalyticsBucketResponse]
+
+
+class ProviderModelSummary(BaseModel):
+    id: str
+    owned_by: str | None = None
+
+
+class ProviderSummary(BaseModel):
+    id: str
+    name: str
+    kind: Literal["local_runtime"]
+    status: Literal["connected"]
+    models: list[ProviderModelSummary]
+
+
+class ProviderCatalogResponse(BaseModel):
+    providers: list[ProviderSummary]
 
 
 class AuthorizationIssueRequest(BaseModel):
@@ -746,6 +790,191 @@ def metrics(
         "ml": model_info,
         "ml_escalation_enabled": ML_ESCALATION_ENABLED,
         "privileged_execution_allowed": False,
+    }
+
+
+@app.get("/v1/analytics", response_model=AnalyticsResponse)
+def analytics(
+    analytics_range: AnalyticsRange = Query(default="7d", alias="range"),
+    x_api_key: str | None = Header(default=None, alias="X-API-Key"),
+):
+    auth_result = authenticate_developer(x_api_key)
+    if not auth_result.authenticated:
+        raise HTTPException(
+            status_code=401,
+            detail="Valid developer API key required",
+        )
+
+    windows: dict[AnalyticsRange, tuple[timedelta, int]] = {
+        "24h": (timedelta(hours=24), 24),
+        "7d": (timedelta(days=7), 7),
+        "30d": (timedelta(days=30), 30),
+        "90d": (timedelta(days=90), 90),
+    }
+    window, bucket_count = windows[analytics_range]
+    window_end = datetime.now(timezone.utc)
+    window_start = window_end - window
+    bucket_width = window / bucket_count
+
+    buckets: list[dict[str, Any]] = []
+    bucket_risk_totals = [0.0] * bucket_count
+    bucket_risk_counts = [0] * bucket_count
+    for index in range(bucket_count):
+        start = window_start + bucket_width * index
+        buckets.append(
+            {
+                "start": start.isoformat(),
+                "label": start.strftime(
+                    "%H:%M" if analytics_range == "24h" else "%b %d"
+                ),
+                "total_events": 0,
+                "decision_counts": {},
+                "average_risk_score": None,
+            }
+        )
+
+    total_events = 0
+    risk_total = 0.0
+    risk_score_count = 0
+    decision_counts: dict[str, int] = {}
+    category_counts: dict[str, int] = {}
+
+    for event in audit_logger.recent():
+        try:
+            timestamp = datetime.fromisoformat(event["timestamp"])
+        except (KeyError, TypeError, ValueError) as error:
+            raise RuntimeError("Audit event has an invalid timestamp") from error
+        if timestamp.tzinfo is None:
+            raise RuntimeError("Audit event timestamp must include a timezone")
+        timestamp = timestamp.astimezone(timezone.utc)
+        if timestamp < window_start or timestamp > window_end:
+            continue
+
+        decision = event.get("decision")
+        if not isinstance(decision, str) or not decision:
+            raise RuntimeError("Audit event has an invalid decision")
+
+        bucket_index = min(
+            int((timestamp - window_start) / bucket_width),
+            bucket_count - 1,
+        )
+        total_events += 1
+        bucket = buckets[bucket_index]
+        bucket["total_events"] += 1
+        bucket_decisions = bucket["decision_counts"]
+        bucket_decisions[decision] = bucket_decisions.get(decision, 0) + 1
+        decision_counts[decision] = decision_counts.get(decision, 0) + 1
+
+        risk_score = event.get("risk_score")
+        if risk_score is not None:
+            if (
+                not isinstance(risk_score, (int, float))
+                or isinstance(risk_score, bool)
+                or not 0 <= risk_score <= 100
+            ):
+                raise RuntimeError("Audit event has an invalid risk score")
+            risk_total += risk_score
+            risk_score_count += 1
+            bucket_risk_totals[bucket_index] += risk_score
+            bucket_risk_counts[bucket_index] += 1
+
+        categories = event.get("detected_categories") or []
+        if not isinstance(categories, list) or not all(
+            isinstance(category, str) for category in categories
+        ):
+            raise RuntimeError("Audit event has invalid detected categories")
+        for category in set(categories):
+            category_counts[category] = category_counts.get(category, 0) + 1
+
+    for index, bucket in enumerate(buckets):
+        if bucket_risk_counts[index]:
+            bucket["average_risk_score"] = round(
+                bucket_risk_totals[index] / bucket_risk_counts[index],
+                2,
+            )
+
+    blocked_events = decision_counts.get("block", 0)
+    return {
+        "range": analytics_range,
+        "window_start": window_start.isoformat(),
+        "window_end": window_end.isoformat(),
+        "total_events": total_events,
+        "blocked_events": blocked_events,
+        "block_rate_pct": round(
+            blocked_events / total_events * 100 if total_events else 0.0,
+            2,
+        ),
+        "mean_risk_score": (
+            round(risk_total / risk_score_count, 2)
+            if risk_score_count
+            else None
+        ),
+        "risk_score_count": risk_score_count,
+        "decision_counts": dict(sorted(decision_counts.items())),
+        "category_counts": dict(sorted(category_counts.items())),
+        "buckets": buckets,
+    }
+
+
+@app.get("/v1/providers", response_model=ProviderCatalogResponse)
+async def providers(
+    x_api_key: str | None = Header(default=None, alias="X-API-Key"),
+):
+    auth_result = authenticate_developer(x_api_key)
+    if not auth_result.authenticated:
+        raise HTTPException(
+            status_code=401,
+            detail="Valid developer API key required",
+        )
+
+    from gateway.routes.chat import registry
+
+    provider = registry.get_provider("lm_studio")
+    try:
+        catalog = await provider.list_models()
+    except httpx.HTTPError as error:
+        raise HTTPException(
+            status_code=503,
+            detail="Configured LM Studio provider is unavailable",
+        ) from error
+    except ValueError as error:
+        raise HTTPException(
+            status_code=502,
+            detail="Configured LM Studio provider returned invalid JSON",
+        ) from error
+
+    raw_models = catalog.get("data") if isinstance(catalog, dict) else None
+    if not isinstance(raw_models, list):
+        raise HTTPException(
+            status_code=502,
+            detail="Configured LM Studio provider returned an invalid model catalog",
+        )
+
+    models: list[ProviderModelSummary] = []
+    for model in raw_models:
+        if not isinstance(model, dict) or not isinstance(model.get("id"), str):
+            raise HTTPException(
+                status_code=502,
+                detail="Configured LM Studio provider returned an invalid model entry",
+            )
+        owned_by = model.get("owned_by")
+        models.append(
+            ProviderModelSummary(
+                id=model["id"],
+                owned_by=owned_by if isinstance(owned_by, str) else None,
+            )
+        )
+
+    return {
+        "providers": [
+            {
+                "id": "lm_studio",
+                "name": "LM Studio",
+                "kind": "local_runtime",
+                "status": "connected",
+                "models": models,
+            }
+        ]
     }
 
 

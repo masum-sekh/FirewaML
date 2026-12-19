@@ -34,28 +34,25 @@ export interface GatewayStatus {
   status: 'healthy' | 'unhealthy' | string;
 }
 
-export interface OverviewMetrics {
-  totalRequests24h: number;
-  requestsDeltaPct: number;
-  blockedRequests24h: number;
-  blockRatePct: number;
-  averageRiskScore: number;
-  riskDeltaPts: number;
-  activeGrantsCount: number;
-  pendingVerifications: number;
-  requestTrend: Array<{
-    bucket: string;
-    allowed: number;
-    flagged: number;
-    blocked: number;
-    grantRequired: number;
-  }>;
-  riskDistribution: Array<{
-    band: string;
-    range: string;
-    count: number;
-    severity: SeverityLevel;
-  }>;
+export interface GatewayMetrics {
+  version: string;
+  audit: {
+    total_events: number;
+    by_event_type: Record<string, number>;
+    by_decision: Record<string, number>;
+    by_category: Record<string, number>;
+  };
+  rate_limit: {
+    max_requests: number;
+    window_seconds: number;
+  };
+  ml: {
+    available: boolean;
+    version: string | null;
+    model_type: string | null;
+  };
+  ml_escalation_enabled: boolean;
+  privileged_execution_allowed: boolean;
 }
 
 export interface AuditEvent {
@@ -83,20 +80,20 @@ export interface GatewayAuditEvent {
   event_id: string;
   timestamp: string;
   event_type: string;
-  request_id: string;
+  request_id: string | null;
   decision: string;
-  reason: string;
-  source_type: string;
-  origin: string;
-  requested_effect: string;
-  risk_score: number;
-  detected_categories: string[];
-  enforcement_action: string;
-  request_forwarding_allowed: boolean;
-  privileged_execution_allowed: boolean;
-  authenticated_developer: boolean;
-  text_sha256: string;
-  text_length: number;
+  reason: string | null;
+  source_type: string | null;
+  origin: string | null;
+  requested_effect: string | null;
+  risk_score: number | null;
+  detected_categories: string[] | null;
+  enforcement_action: string | null;
+  request_forwarding_allowed: boolean | null;
+  privileged_execution_allowed: boolean | null;
+  authenticated_developer: boolean | null;
+  text_sha256: string | null;
+  text_length: number | null;
 }
 
 export interface AuditEventsResponse {
@@ -280,31 +277,87 @@ export interface ModelProvider {
 
 export interface AnalyticsSnapshot {
   range: AnalyticsRange;
-  totalVolume: number;
-  blockedVolume: number;
-  blockRatePct: number;
-  p95LatencyMs: number;
-  meanRiskScore: number;
-  volumeSeries: Array<{
+  window_start: string;
+  window_end: string;
+  total_events: number;
+  blocked_events: number;
+  block_rate_pct: number;
+  mean_risk_score: number | null;
+  risk_score_count: number;
+  decision_counts: Record<string, number>;
+  category_counts: Record<string, number>;
+  buckets: Array<{
+    start: string;
     label: string;
-    total: number;
-    allowed: number;
-    flagged: number;
-    blocked: number;
-    avgRisk: number;
-    p95LatencyMs: number;
+    total_events: number;
+    decision_counts: Record<string, number>;
+    average_risk_score: number | null;
   }>;
-  categoryTrend: Array<{
-    label: string;
-    promptInjection: number;
-    dataExfiltration: number;
-    privilegeEscalation: number;
-    piiLeakage: number;
-  }>;
-  decisionMix: Array<{
-    decision: PolicyDecision;
-    label: string;
-    count: number;
+}
+
+export interface PolicyEvaluationRequest {
+  risk_score: number;
+  requested_effect: AnalyzeRequestedEffect;
+  context_valid: boolean;
+  context_decision: 'continue' | 'require_authorization' | 'block';
+  trust_class?: 'trusted_configuration' | 'developer_controlled' | 'user_controlled';
+}
+
+export interface PolicyEvaluationResponse {
+  decision: string;
+  reason: string;
+  policy: Record<string, unknown>;
+  enforcement: Record<string, unknown>;
+  privileged_execution_allowed: boolean;
+}
+
+export type AuthorizationEffect =
+  | 'ordinary_response'
+  | 'execute_tool'
+  | 'modify_files'
+  | 'send_message'
+  | 'access_private_data'
+  | 'execute_code'
+  | 'change_permissions';
+
+export interface AuthorizationIssueRequest {
+  content_id: string;
+  requested_effect: AuthorizationEffect;
+  ttl_seconds: number;
+}
+
+export interface IssuedAuthorizationGrant {
+  grant_id: string;
+  content_id: string;
+  requested_effect: string;
+  issued_by: string;
+  issued_at: string;
+  expires_at: string;
+  signature: string;
+}
+
+export interface AuthorizationVerifyRequest extends IssuedAuthorizationGrant {}
+
+export interface AuthorizationVerifyResponse {
+  valid: boolean;
+  reason: string;
+  grant_id: string | null;
+}
+
+export interface AuthorizationRevokeResponse {
+  revoked: boolean;
+}
+
+export interface ProviderCatalogResponse {
+  providers: Array<{
+    id: string;
+    name: string;
+    kind: 'local_runtime';
+    status: 'connected';
+    models: Array<{
+      id: string;
+      owned_by: string | null;
+    }>;
   }>;
 }
 

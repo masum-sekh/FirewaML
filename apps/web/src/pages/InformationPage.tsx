@@ -62,7 +62,7 @@ export function InformationPage() {
       <PageHeader
         meta={`${appConfig.appName} ${appConfig.appVersion} · Centralized Reference`}
         title="System Information"
-        description="Relocated operational metadata covering gateway connectivity, environment variables, mock sandbox boundaries, provider security posture, and application details."
+        description="Gateway connectivity, environment configuration, credential posture, feature availability, and application details."
         actions={
           <>
             <Button variant="outline" size="sm" onClick={handleRefresh}>
@@ -184,7 +184,7 @@ export function InformationPage() {
         </section>
       </div>
 
-      {/* Row 2: Mock Simulation Disclosures + Security Posture */}
+      {/* Row 2: Feature availability + Security Posture */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <section className="neu-raised rounded-2xl p-6 space-y-4">
           <div className="flex items-center gap-2.5">
@@ -192,26 +192,41 @@ export function InformationPage() {
               <Info className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>
-              <h2 className="text-sm font-semibold text-foreground">Mock Simulation & Sandbox Boundaries</h2>
-              <p className="text-xs text-muted-foreground">Clear separation between local simulation and backend policy</p>
+              <h2 className="text-sm font-semibold text-foreground">Dashboard Capability Availability</h2>
+              <p className="text-xs text-muted-foreground">Only capabilities exposed by the connected gateway are shown as live</p>
             </div>
           </div>
 
           <ul className="space-y-3 text-xs text-muted-foreground leading-relaxed">
             <li className="rounded-xl neu-inset-sm p-3.5">
-              <p className="font-medium text-foreground mb-1">Prompt Inspector (Simulated Heuristic Engine)</p>
-              Evaluations run locally against deterministic risk heuristics using your current sandbox thresholds. No
-              external model inference or live policy enforcement occurs.
+              <p className="font-medium text-foreground mb-1">Prompt Inspector (Live gateway analysis)</p>
+              Prompt evaluations are submitted to the connected FirewaML gateway through <code>/v1/analyze</code>.
+              The response reports analysis and enforcement decisions; it does not dispatch prompts to a model provider.
             </li>
             <li className="rounded-xl neu-inset-sm p-3.5">
-              <p className="font-medium text-foreground mb-1">Policy Engine (Local Sandbox Preview)</p>
-              Threshold sliders and rule switches only adjust local browser simulation state and never mutate backend
-              Python security gateway policies.
+              <p className="font-medium text-foreground mb-1">Policy Engine (Live evaluation)</p>
+              The dashboard evaluates supplied risk, context, and requested-effect values through <code>/v1/policy</code>.
+              The gateway does not expose a policy snapshot or rule-management API, so rules cannot be changed here.
             </li>
             <li className="rounded-xl neu-inset-sm p-3.5">
-              <p className="font-medium text-foreground mb-1">Authorization Grants (Local Lifecycle Simulation)</p>
-              Simulated grant issuance and revocation preview capability workflows locally without invoking a private
-              signing authority.
+              <p className="font-medium text-foreground mb-1">Authorization (Live grant operations)</p>
+              The gateway issues, verifies, and revokes signed grants. Verification consumes one-use grants; no grant-list
+              endpoint exists, and the dashboard keeps issued grant details in page memory only.
+            </li>
+            <li className="rounded-xl neu-inset-sm p-3.5">
+              <p className="font-medium text-foreground mb-1">Analytics (Live audit aggregation)</p>
+              Analytics summarize retained audit events by time range, decision, risk score, and detected category.
+              Latency and provider/model breakdowns are not recorded and are not displayed.
+            </li>
+            <li className="rounded-xl neu-inset-sm p-3.5">
+              <p className="font-medium text-foreground mb-1">Threat Intelligence (Local audit activity)</p>
+              Recent audit events provide detected categories, risk values, and decisions. No external threat-intelligence
+              feed or recommendations are available.
+            </li>
+            <li className="rounded-xl neu-inset-sm p-3.5">
+              <p className="font-medium text-foreground mb-1">Model Providers (Live catalog)</p>
+              <code>/v1/providers</code> reports the configured LM Studio provider and its live model catalog. The gateway
+              does not currently report latency, usage totals, or model configuration details.
             </li>
           </ul>
         </section>

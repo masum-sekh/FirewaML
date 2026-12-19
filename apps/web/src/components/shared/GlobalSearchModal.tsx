@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, FileSearch, Search, Shield, ShieldAlert, Sliders } from 'lucide-react';
+import { ArrowRight, FileSearch, Search, Shield, ShieldAlert } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/src/components/ui/primitives';
-import { useAuditEvents, usePolicySnapshot, useThreatIntelligence } from '@/src/hooks/useGatewayQueries';
+import { useAuditEvents } from '@/src/hooks/useGatewayQueries';
 import { NAV_ITEMS } from '@/src/components/layout/navigation';
 
 interface GlobalSearchModalProps {
@@ -12,7 +12,7 @@ interface GlobalSearchModalProps {
 
 interface SearchHit {
   id: string;
-  group: 'Pages' | 'Audit Logs' | 'Threat Findings' | 'Policy Rules';
+  group: 'Pages' | 'Audit Logs' | 'Threat Activity';
   title: string;
   subtitle: string;
   route: string;
@@ -23,8 +23,6 @@ export function GlobalSearchModal({ open, onOpenChange }: GlobalSearchModalProps
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const { data: events = [] } = useAuditEvents();
-  const { data: threats } = useThreatIntelligence();
-  const { data: policies } = usePolicySnapshot();
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -59,32 +57,23 @@ export function GlobalSearchModal({ open, onOpenChange }: GlobalSearchModalProps
       all.push({
         id: `evt_${evt.event_id}`,
         group: 'Audit Logs',
-        title: `${evt.request_id} · ${evt.origin}`,
-        subtitle: evt.reason,
+        title: `${evt.request_id || 'No request ID'} · ${evt.origin || 'Unknown origin'}`,
+        subtitle: evt.reason || evt.event_type,
         route: '/audit-logs',
         focusId: evt.event_id,
       });
     }
 
-    for (const thr of threats?.findings ?? []) {
+    for (const event of events) {
+      const categories = event.detected_categories ?? [];
+      if (categories.length === 0) continue;
       all.push({
-        id: `thr_${thr.id}`,
-        group: 'Threat Findings',
-        title: thr.title,
-        subtitle: `${thr.category} · Rule ${thr.ruleId}`,
+        id: `threat_${event.event_id}`,
+        group: 'Threat Activity',
+        title: categories.join(', ').replaceAll('_', ' '),
+        subtitle: `${event.decision} · ${event.reason || event.event_type}`,
         route: '/threats',
-        focusId: thr.id,
-      });
-    }
-
-    for (const rule of policies?.rules ?? []) {
-      all.push({
-        id: `pol_${rule.id}`,
-        group: 'Policy Rules',
-        title: `${rule.id} · ${rule.name}`,
-        subtitle: rule.description,
-        route: '/policies',
-        focusId: rule.id,
+        focusId: event.event_id,
       });
     }
 
@@ -92,14 +81,14 @@ export function GlobalSearchModal({ open, onOpenChange }: GlobalSearchModalProps
       return [
         ...all.filter((item) => item.group === 'Pages').slice(0, 5),
         ...all.filter((item) => item.group === 'Audit Logs').slice(0, 3),
-        ...all.filter((item) => item.group === 'Threat Findings').slice(0, 2),
+        ...all.filter((item) => item.group === 'Threat Activity').slice(0, 2),
       ];
     }
 
     return all
       .filter((item) => `${item.title} ${item.subtitle} ${item.group}`.toLowerCase().includes(q))
       .slice(0, 14);
-  }, [query, events, threats, policies]);
+  }, [query, events]);
 
   const grouped = useMemo(() => {
     const map = new Map<SearchHit['group'], SearchHit[]>();
@@ -122,10 +111,8 @@ export function GlobalSearchModal({ open, onOpenChange }: GlobalSearchModalProps
     switch (group) {
       case 'Audit Logs':
         return FileSearch;
-      case 'Threat Findings':
+      case 'Threat Activity':
         return ShieldAlert;
-      case 'Policy Rules':
-        return Sliders;
       default:
         return Shield;
     }
@@ -136,7 +123,7 @@ export function GlobalSearchModal({ open, onOpenChange }: GlobalSearchModalProps
       <DialogContent hideClose className="max-w-xl p-0 gap-0 overflow-hidden">
         <DialogTitle className="sr-only">Global FirewaML Search</DialogTitle>
         <DialogDescription className="sr-only">
-          Search across pages, audit logs, threat intelligence findings, and policy rules.
+          Search across pages and recent audit records, including records with detected threat categories.
         </DialogDescription>
         <div className="flex items-center gap-3 border-b border-border px-4 py-3">
           <Search className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
@@ -144,7 +131,7 @@ export function GlobalSearchModal({ open, onOpenChange }: GlobalSearchModalProps
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search pages, audit logs, threat findings, or policy IDs..."
+            placeholder="Search pages, audit logs, or threat activity..."
             className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
           />
           <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
@@ -155,7 +142,7 @@ export function GlobalSearchModal({ open, onOpenChange }: GlobalSearchModalProps
         <div className="max-h-105 overflow-y-auto p-2">
           {grouped.length === 0 ? (
             <div className="px-4 py-10 text-center text-xs text-muted-foreground">
-              No matching routes, logs, threats, or policies for "{query}".
+              No matching pages or audit records for "{query}".
             </div>
           ) : (
             grouped.map(([group, hits]) => {

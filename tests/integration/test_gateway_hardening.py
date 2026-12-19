@@ -1,6 +1,8 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -25,6 +27,193 @@ def test_missing_credentials_for_metrics_rejected():
 
     assert response.status_code == 401
     assert response.headers.get("X-Request-ID")
+
+
+def test_analytics_endpoint_requires_developer_authentication():
+    response = client.get("/v1/analytics")
+
+    assert response.status_code == 401
+
+
+def test_analytics_endpoint_aggregates_retained_events(monkeypatch):
+    monkeypatch.setenv("FIREWAML_DEVELOPER_API_KEY", API_KEY)
+    now = datetime.now(timezone.utc)
+    events = [
+        {
+            "timestamp": now.isoformat(),
+            "decision": "allow",
+            "risk_score": 20,
+            "detected_categories": ["direct_injection"],
+        },
+        {
+            "timestamp": (now - timedelta(hours=1)).isoformat(),
+            "decision": "block",
+            "risk_score": 80,
+            "detected_categories": ["direct_injection", "data_exfiltration"],
+        },
+        {
+            "timestamp": (now - timedelta(days=8)).isoformat(),
+            "decision": "block",
+            "risk_score": 100,
+            "detected_categories": ["out_of_range"],
+        },
+    ]
+    monkeypatch.setattr(
+        gateway_main,
+        "audit_logger",
+        SimpleNamespace(recent=lambda: events),
+    )
+
+    response = client.get(
+        "/v1/analytics?range=7d",
+        headers={"X-API-Key": API_KEY},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["range"] == "7d"
+    assert body["total_events"] == 2
+    assert body["blocked_events"] == 1
+    assert body["block_rate_pct"] == 50
+    assert body["mean_risk_score"] == 50
+    assert body["risk_score_count"] == 2
+    assert body["decision_counts"] == {"allow": 1, "block": 1}
+    assert body["category_counts"] == {
+        "data_exfiltration": 1,
+        "direct_injection": 2,
+    }
+    assert len(body["buckets"]) == 7
+    assert sum(bucket["total_events"] for bucket in body["buckets"]) == 2
+    assert "p95_latency_ms" not in body
+
+
+def test_analytics_endpoint_rejects_unsupported_range(monkeypatch):
+    monkeypatch.setenv("FIREWAML_DEVELOPER_API_KEY", API_KEY)
+
+    response = client.get(
+        "/v1/analytics?range=365d",
+        headers={"X-API-Key": API_KEY},
+    )
+
+    assert response.status_code == 422
+
+
+def test_analytics_endpoint_returns_empty_buckets_without_fabricated_risk(monkeypatch):
+    monkeypatch.setenv("FIREWAML_DEVELOPER_API_KEY", API_KEY)
+    monkeypatch.setattr(
+        gateway_main,
+        "audit_logger",
+        SimpleNamespace(recent=lambda: []),
+    )
+
+    response = client.get(
+        "/v1/analytics?range=24h",
+        headers={"X-API-Key": API_KEY},
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["total_events"] == 0
+    assert body["blocked_events"] == 0
+    assert body["block_rate_pct"] == 0
+    assert body["mean_risk_score"] is None
+    assert body["risk_score_count"] == 0
+    assert len(body["buckets"]) == 24
+    assert all(bucket["total_events"] == 0 for bucket in body["buckets"])
+
+
+def test_provider_catalog_requires_developer_authentication():
+    response = client.get("/v1/providers")
+
+    assert response.status_code == 401
+
+
+def test_provider_catalog_returns_live_models(monkeypatch):
+    monkeypatch.setenv("FIREWAML_DEVELOPER_API_KEY", API_KEY)
+
+    async def list_models():
+        return {
+            "data": [
+                {"id": "local-model", "owned_by": "local"},
+                {"id": "model-without-owner"},
+            ]
+        }
+
+    from gateway.routes.chat import registry
+
+    monkeypatch.setattr(
+        registry,
+        "get_provider",
+        lambda provider_id: SimpleNamespace(list_models=list_models),
+    )
+    response = client.get(
+        "/v1/providers",
+        headers={"X-API-Key": API_KEY},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "providers": [
+            {
+                "id": "lm_studio",
+                "name": "LM Studio",
+                "kind": "local_runtime",
+                "status": "connected",
+                "models": [
+                    {"id": "local-model", "owned_by": "local"},
+                    {"id": "model-without-owner", "owned_by": None},
+                ],
+            }
+        ]
+    }
+
+
+def test_provider_catalog_rejects_malformed_response(monkeypatch):
+    monkeypatch.setenv("FIREWAML_DEVELOPER_API_KEY", API_KEY)
+
+    async def list_models():
+        return {"models": []}
+
+    from gateway.routes.chat import registry
+
+    monkeypatch.setattr(
+        registry,
+        "get_provider",
+        lambda provider_id: SimpleNamespace(list_models=list_models),
+    )
+    response = client.get(
+        "/v1/providers",
+        headers={"X-API-Key": API_KEY},
+    )
+
+    assert response.status_code == 502
+    assert response.json()["detail"] == (
+        "Configured LM Studio provider returned an invalid model catalog"
+    )
+
+
+def test_provider_catalog_reports_unavailable_provider(monkeypatch):
+    monkeypatch.setenv("FIREWAML_DEVELOPER_API_KEY", API_KEY)
+
+    async def list_models():
+        raise httpx.ConnectError("provider unavailable")
+
+    from gateway.routes.chat import registry
+
+    monkeypatch.setattr(
+        registry,
+        "get_provider",
+        lambda provider_id: SimpleNamespace(list_models=list_models),
+    )
+    response = client.get(
+        "/v1/providers",
+        headers={"X-API-Key": API_KEY},
+    )
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == (
+        "Configured LM Studio provider is unavailable"
+    )
 
 
 def test_missing_credentials_for_audit_events_rejected():

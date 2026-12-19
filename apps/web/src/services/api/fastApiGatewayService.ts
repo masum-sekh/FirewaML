@@ -4,18 +4,25 @@ import type {
   AnalyticsSnapshot,
   AnalyzeRequest,
   AnalyzeResponse,
+  AuthorizationIssueRequest,
+  AuthorizationRevokeResponse,
+  AuthorizationVerifyRequest,
+  AuthorizationVerifyResponse,
   AuditEventsResponse,
-  AuthorizationGrant,
+  GatewayMetrics,
   GatewayStatus,
+  IssuedAuthorizationGrant,
   InspectionPreset,
   InspectionRequest,
   InspectionResult,
-  ModelProvider,
-  OverviewMetrics,
-  PolicySnapshot,
-  RiskThresholds,
-  ThreatIntelligenceSummary,
+  PolicyEvaluationRequest,
+  PolicyEvaluationResponse,
+  ProviderCatalogResponse,
 } from '@/src/types/security';
+
+function unavailable<T>(feature: string): Promise<T> {
+  return Promise.reject(new Error(`${feature} is not available in the connected gateway.`));
+}
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   const controller = new AbortController();
@@ -46,46 +53,46 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
  */
 export const fastApiGatewayService = {
   getGatewayStatus: () => requestJson<GatewayStatus>('/health'),
-  getOverviewMetrics: () => requestJson<OverviewMetrics>('/metrics/overview'),
-  getAuditEvents: () =>
-    requestJson<AuditEventsResponse>('/v1/audit/events'),
+  getOverviewMetrics: () => requestJson<GatewayMetrics>('/v1/metrics'),
+  getAuditEvents: (limit = 50) =>
+    requestJson<AuditEventsResponse>(`/v1/audit/events?limit=${limit}`),
 
-  getInspectionPresets: () => requestJson<InspectionPreset[]>('/inspector/presets'),
+  getInspectionPresets: () =>
+    unavailable<InspectionPreset[]>('Inspection presets'),
 
-  inspectPrompt: (payload: InspectionRequest) =>
-    requestJson<InspectionResult>('/inspector/evaluate', {
+  inspectPrompt: (_payload: InspectionRequest) =>
+    unavailable<InspectionResult>('The legacy inspection endpoint'),
+
+  analyzePrompt: (payload: AnalyzeRequest) =>
+    requestJson<AnalyzeResponse>('/v1/analyze', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
 
-    analyzePrompt: (payload: AnalyzeRequest) =>
-  requestJson<AnalyzeResponse>('/v1/analyze', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  }),
-
-  getThreatIntelligence: () => requestJson<ThreatIntelligenceSummary>('/threats/summary'),
-  getPolicySnapshot: () => requestJson<PolicySnapshot>('/policies'),
-  updateMockPolicyThresholds: (_thresholds: RiskThresholds) => {
-    throw new Error('Policy mutations must be approved through the authenticated backend change-control pipeline.');
-  },
-  toggleMockPolicyRule: () => {
-    throw new Error('Policy rule toggles are read-only when connected to a live gateway.');
-  },
-  resetMockPolicies: () => requestJson<PolicySnapshot>('/policies'),
-  getAuthorizationGrants: () => requestJson<AuthorizationGrant[]>('/authorization/grants'),
-  revokeMockGrant: (grantId: string, reason: string) =>
-    requestJson<AuthorizationGrant[]>(`/authorization/grants/${encodeURIComponent(grantId)}/revoke`, {
+  evaluatePolicy: (payload: PolicyEvaluationRequest) =>
+    requestJson<PolicyEvaluationResponse>('/v1/policy', {
       method: 'POST',
-      body: JSON.stringify({ reason }),
+      body: JSON.stringify(payload),
     }),
-  issueMockGrant: (input: unknown) =>
-    requestJson<AuthorizationGrant[]>('/authorization/grants', {
+  issueAuthorizationGrant: (payload: AuthorizationIssueRequest) =>
+    requestJson<IssuedAuthorizationGrant>('/v1/authorization/issue', {
       method: 'POST',
-      body: JSON.stringify(input),
+      body: JSON.stringify(payload),
     }),
-  resetMockGrants: () => requestJson<AuthorizationGrant[]>('/authorization/grants'),
-  getProviders: () => requestJson<ModelProvider[]>('/providers'),
+  verifyAuthorizationGrant: (payload: AuthorizationVerifyRequest) =>
+    requestJson<AuthorizationVerifyResponse>('/v1/authorization/verify', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  revokeAuthorizationGrant: (grantId: string) =>
+    requestJson<AuthorizationRevokeResponse>('/v1/authorization/revoke', {
+      method: 'POST',
+      body: JSON.stringify({ grant_id: grantId }),
+    }),
+  getProviders: () =>
+    requestJson<ProviderCatalogResponse>('/v1/providers'),
   getAnalytics: (range: AnalyticsRange) =>
-    requestJson<AnalyticsSnapshot>(`/analytics?range=${encodeURIComponent(range)}`),
+    requestJson<AnalyticsSnapshot>(
+      `/v1/analytics?range=${encodeURIComponent(range)}`
+    ),
 };

@@ -42,6 +42,25 @@ Request: `risk_score` (0..100), `requested_effect`, `context_valid`,
 Response: `decision`, `reason`, `policy`, `enforcement`,
 `privileged_execution_allowed` (always false).
 
+### `POST /v1/authorization/issue`
+Requires `X-API-Key` and a configured `FIREWAML_AUTHORIZATION_SECRET`.
+Issues a signed grant for `content_id`, `requested_effect`, and
+`ttl_seconds` (1..3600). Issuing a grant does not execute its requested action.
+
+### `POST /v1/authorization/verify`
+Requires `X-API-Key` and the complete signed grant returned by the issue
+endpoint. Grants are one-use by default; verification consumes the grant.
+
+### `POST /v1/authorization/revoke`
+Requires `X-API-Key` and a `grant_id`. The gateway does not expose a grant-list
+endpoint.
+
+### `GET /v1/providers`
+Requires `X-API-Key`. Queries the server-configured LM Studio provider and
+returns its reported model IDs and optional owners. The endpoint does not
+accept upstream URLs from clients or expose provider credentials. It returns
+503 when LM Studio is unreachable and 502 for an invalid provider response.
+
 ### `POST /v1/chat/completions`
 OpenAI-compatible chat request forwarded to the configured LM Studio provider
 only after the FirewaML analysis and policy pipeline returns `allow`. Requires
@@ -54,10 +73,20 @@ Requires `X-API-Key` matching the configured developer key. Returns gateway
 version, audit aggregate stats, rate-limit config, ML model metadata, and
 `privileged_execution_allowed`.
 
+### `GET /v1/analytics`
+Requires `X-API-Key` matching the configured developer key. The optional
+`range` query parameter accepts `24h`, `7d`, `30d`, or `90d` (default `7d`).
+Returns aggregation over retained audit events: event and block counts,
+decision/category counts, mean risk for events with a recorded score, and
+time buckets. Audit retention and event-count limits bound the available
+history. Latency and provider/model metrics are not included because they are
+not currently recorded in audit events.
+
 ## Headers
 
-- `X-API-Key`: developer key required for chat and metrics; also used for
-  server-trusted source types.
+- `X-API-Key`: developer key required for chat, metrics, analytics, provider
+  catalog, and authorization operations; also used for server-trusted source
+  types.
 - `X-Request-ID`: optional client request ID (echoed; generated if absent).
 - `Retry-After`: present on 429 responses.
 

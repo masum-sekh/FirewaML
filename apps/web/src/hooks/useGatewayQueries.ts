@@ -4,10 +4,11 @@ import type {
   AnalyticsRange,
   AnalyzeRequest,
   AnalyzeResponse,
+  AuthorizationIssueRequest,
+  AuthorizationVerifyRequest,
   GatewayAuditEvent,
   InspectionRequest,
-  RequestedEffect,
-  RiskThresholds,
+  PolicyEvaluationRequest,
 } from '@/src/types/security';
 
 export const queryKeys = {
@@ -15,9 +16,6 @@ export const queryKeys = {
   overview: ['overview-metrics'] as const,
   auditEvents: ['audit-events'] as const,
   inspectionPresets: ['inspection-presets'] as const,
-  threats: ['threat-intelligence'] as const,
-  policies: ['policy-snapshot'] as const,
-  grants: ['authorization-grants'] as const,
   providers: ['model-providers'] as const,
   analytics: (range: AnalyticsRange) => ['analytics', range] as const,
 };
@@ -38,11 +36,11 @@ export function useOverviewMetrics() {
   });
 }
 
-export function useAuditEvents() {
+export function useAuditEvents(limit = 50) {
   return useQuery({
-    queryKey: queryKeys.auditEvents,
+    queryKey: [...queryKeys.auditEvents, limit],
     queryFn: async (): Promise<GatewayAuditEvent[]> => {
-      const response = await gatewayService.getAuditEvents();
+      const response = await gatewayService.getAuditEvents(limit);
       return response.events;
     },
     staleTime: 30_000,
@@ -78,98 +76,31 @@ export function useInspectPromptMutation() {
   });
 }
 
-export function useThreatIntelligence() {
-  return useQuery({
-    queryKey: queryKeys.threats,
-    queryFn: () => gatewayService.getThreatIntelligence(),
-    staleTime: 30_000,
-  });
-}
-
-export function usePolicySnapshot() {
-  return useQuery({
-    queryKey: queryKeys.policies,
-    queryFn: () => gatewayService.getPolicySnapshot(),
-    staleTime: 30_000,
-  });
-}
-
-export function useUpdateMockThresholdsMutation() {
-  const queryClient = useQueryClient();
+export function useEvaluatePolicyMutation() {
   return useMutation({
-    mutationFn: (thresholds: RiskThresholds) => gatewayService.updateMockPolicyThresholds(thresholds),
-    onSuccess: (updated) => {
-      queryClient.setQueryData(queryKeys.policies, updated);
-    },
+    mutationFn: (payload: PolicyEvaluationRequest) =>
+      gatewayService.evaluatePolicy(payload),
   });
 }
 
-export function useToggleMockPolicyRuleMutation() {
-  const queryClient = useQueryClient();
+export function useIssueAuthorizationGrantMutation() {
   return useMutation({
-    mutationFn: () => gatewayService.toggleMockPolicyRule(),
-    onSuccess: (updated) => {
-      queryClient.setQueryData(queryKeys.policies, updated);
-    },
+    mutationFn: (payload: AuthorizationIssueRequest) =>
+      gatewayService.issueAuthorizationGrant(payload),
   });
 }
 
-export function useResetMockPoliciesMutation() {
-  const queryClient = useQueryClient();
+export function useVerifyAuthorizationGrantMutation() {
   return useMutation({
-    mutationFn: () => gatewayService.resetMockPolicies(),
-    onSuccess: (updated) => {
-      queryClient.setQueryData(queryKeys.policies, updated);
-    },
+    mutationFn: (payload: AuthorizationVerifyRequest) =>
+      gatewayService.verifyAuthorizationGrant(payload),
   });
 }
 
-export function useAuthorizationGrants() {
-  return useQuery({
-    queryKey: queryKeys.grants,
-    queryFn: () => gatewayService.getAuthorizationGrants(),
-    staleTime: 30_000,
-  });
-}
-
-export function useRevokeMockGrantMutation() {
-  const queryClient = useQueryClient();
+export function useRevokeAuthorizationGrantMutation() {
   return useMutation({
-    mutationFn: ({ grantId, reason }: { grantId: string; reason: string }) =>
-      gatewayService.revokeMockGrant(grantId, reason),
-    onSuccess: (updated) => {
-      queryClient.setQueryData(queryKeys.grants, updated);
-      queryClient.invalidateQueries({ queryKey: queryKeys.overview });
-    },
-  });
-}
-
-export function useIssueMockGrantMutation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (input: {
-      subject: string;
-      scopeEffect: RequestedEffect;
-      resourcePattern: string;
-      oneTimeUse: boolean;
-      ttlMinutes: number;
-      notes: string;
-    }) => gatewayService.issueMockGrant(input),
-    onSuccess: (updated) => {
-      queryClient.setQueryData(queryKeys.grants, updated);
-      queryClient.invalidateQueries({ queryKey: queryKeys.overview });
-    },
-  });
-}
-
-export function useResetMockGrantsMutation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: () => gatewayService.resetMockGrants(),
-    onSuccess: (updated) => {
-      queryClient.setQueryData(queryKeys.grants, updated);
-      queryClient.invalidateQueries({ queryKey: queryKeys.overview });
-    },
+    mutationFn: (grantId: string) =>
+      gatewayService.revokeAuthorizationGrant(grantId),
   });
 }
 
